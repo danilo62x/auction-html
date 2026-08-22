@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Martelo — Leilões</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/au.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</head>
+<body data-shell="app">
+  <div id="page"></div>
+
+  <script>
+    // Lotes (área do leiloeiro): tabela com busca e filtros por pregão,
+    // categoria e situação; lance inicial, incremento, reserva e preço atual.
+    const STATUSES = ['aberto', 'arrematado', 'sem-lance', 'retirado'];
+
+    let search = '';
+    let auctionId = '';
+    let categoryId = '';
+    let status = '';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AU.get();
+      UI.setTitle(t('lotsAdmin.title'));
+
+      let rows = st.lots.slice();
+      if (auctionId) rows = rows.filter((l) => String(l.auctionId) === auctionId);
+      if (categoryId) rows = rows.filter((l) => String(l.categoryId) === categoryId);
+      if (status) rows = rows.filter((l) => l.status === status);
+      rows = Query.searchLots(rows, search);
+      rows.sort((a, b) => a.auctionId - b.auctionId || a.number - b.number);
+
+      const filters = UI.filterBar({
+        searchId: 'lot-search',
+        search: search,
+        searchPlaceholder: t('lotsAdmin.searchPlaceholder'),
+        controls:
+          UI.filterSelect({
+            id: 'f-auction', label: t('common.auction'), value: auctionId,
+            options: [{ value: '', label: t('common.all') }].concat(st.auctions.map((a) => ({ value: String(a.id), label: a.title }))),
+          }) +
+          UI.filterSelect({
+            id: 'f-category', label: t('common.category'), value: categoryId,
+            options: [{ value: '', label: t('common.all') }].concat(st.categories.map((c) => ({ value: String(c.id), label: c.name }))),
+          }) +
+          UI.filterSelect({
+            id: 'f-status', label: t('common.status'), value: status,
+            options: [{ value: '', label: t('common.all') }].concat(STATUSES.map((s) => ({ value: s, label: t('status.lot.' + UI.LOT_KEY[s]) }))),
+          }),
+      });
+
+      const th = (label, right) => '<th class="px-5 py-3 ' + (right ? 'text-right ' : '') + 'font-medium">' + esc(label) + '</th>';
+
+      const table =
+        '<div class="surface-card overflow-hidden rounded-2xl border"><div class="overflow-x-auto">' +
+        '<table class="w-full min-w-[64rem] text-left text-sm"><thead>' +
+        '<tr class="border-b border-themed text-xs uppercase tracking-wider text-muted">' +
+        th(t('lotsAdmin.columns.lot')) + th(t('lotsAdmin.columns.auction')) +
+        th(t('lotsAdmin.columns.start'), true) + th(t('lotsAdmin.columns.increment'), true) +
+        th(t('lotsAdmin.columns.reserve'), true) + th(t('lotsAdmin.columns.current'), true) +
+        th(t('lotsAdmin.columns.bids'), true) + th(t('lotsAdmin.columns.closes')) +
+        th(t('lotsAdmin.columns.status')) + th(t('common.actions'), true) + '</tr></thead><tbody>' +
+        rows.map(function (lot) {
+          const auction = Query.auctionById(st.auctions, lot.auctionId);
+          const category = Query.categoryById(st.categories, lot.categoryId);
+          const live = lot.status === 'aberto' && auction && auction.status === 'aberto';
+          return '<tr class="border-b border-themed last:border-0">' +
+            '<td class="px-5 py-3"><div class="flex items-center gap-3">' +
+            '<img src="' + esc(Data.auImage(lot.seeds[0] || lot.slug, 96, 96)) + '" alt="" loading="lazy" class="h-10 w-10 shrink-0 rounded-lg object-cover"/>' +
+            '<div class="min-w-0 max-w-[18rem]">' +
+            '<a href="app-lote.html?id=' + lot.id + '" class="block truncate font-medium text-heading hover:text-brand-600 dark:hover:text-brand-400">' +
+            lot.number + '. ' + esc(lot.title) + '</a>' +
+            '<span class="block truncate text-xs text-muted">' + esc(category ? category.name : '—') + '</span></div></div></td>' +
+            '<td class="max-w-[14rem] truncate px-5 py-3 text-muted">' + esc(auction ? auction.title : '—') + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-right text-muted">' + esc(UI.fmtCurrency(lot.startPrice)) + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-right text-muted">' + esc(UI.fmtCurrency(lot.increment)) + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-right text-muted">' + (lot.reservePrice === null ? '—' : esc(UI.fmtCurrency(lot.reservePrice))) + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-right font-semibold text-heading">' + esc(UI.fmtCurrency(Query.currentPrice(lot, st.bids))) + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-right text-body">' + Query.bidCount(st.bids, lot.id) + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-muted">' +
+            (live ? UI.countdown(lot.closesAt, { size: 'sm' }) : esc(UI.fmtDateTime(lot.closesAt))) + '</td>' +
+            '<td class="px-5 py-3">' + UI.lotStatusPill(lot.status) + '</td>' +
+            '<td class="px-5 py-3"><div class="flex items-center justify-end gap-1">' +
+            (live
+              ? '<button type="button" data-close-lot="' + lot.id + '" title="' + esc(t('lotsAdmin.closeNow')) + '" aria-label="' + esc(t('lotsAdmin.closeNow')) +
+                '" class="rounded-lg border border-themed p-2 text-muted transition hover:text-warning-600">' + icon('flag', { size: 15 }) + '</button>'
+              : '') +
+            '<a href="app-lote.html?id=' + lot.id + '" title="' + esc(t('common.edit')) + '" aria-label="' + esc(t('common.edit')) +
+            '" class="rounded-lg border border-themed p-2 text-muted transition hover:text-brand-600">' + icon('edit', { size: 15 }) + '</a>' +
+            '<button type="button" data-remove-lot="' + lot.id + '" title="' + esc(t('common.remove')) + '" aria-label="' + esc(t('common.remove')) +
+            '" class="rounded-lg border border-themed p-2 text-muted transition hover:border-error-300 hover:text-error-500">' + icon('trash', { size: 15 }) + '</button>' +
+            '</div></td></tr>';
+        }).join('') +
+        '</tbody></table></div></div>';
+
+      const empty =
+        '<div class="surface-card rounded-2xl border">' +
+        UI.emptyState({
+          icon: 'package',
+          title: t('lotsAdmin.empty'),
+          description: t('lotsAdmin.emptyDesc'),
+          action: '<button type="button" data-clear class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">' + esc(t('common.clearFilters')) + '</button>',
+        }) + '</div>';
+
+      document.getElementById('page').innerHTML =
+        '<div>' +
+        UI.pageHeader({
+          title: t('lotsAdmin.title'),
+          subtitle: t('lotsAdmin.subtitle'),
+          action: '<button type="button" data-new-lot class="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' +
+            icon('plus', { size: 18 }) + esc(t('lotsAdmin.new')) + '</button>',
+        }) +
+        filters + (rows.length ? table : empty) + '</div>';
+    };
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      const st = AU.get();
+
+      if (e.target.closest('[data-new-lot]')) {
+        const target = auctionId ? Number(auctionId) : (st.auctions[0] || {}).id;
+        const lot = AU.saveLot({ auctionId: target, title: t('lotsAdmin.new') });
+        UI.notifySuccess(t('lotsAdmin.created'));
+        location.href = 'app-lote.html?id=' + lot.id;
+        return;
+      }
+
+      const close = e.target.closest('[data-close-lot]');
+      if (close) {
+        AU.closeLot(Number(close.getAttribute('data-close-lot')));
+        UI.notifySuccess(t('lotsAdmin.closed'));
+        return;
+      }
+
+      const remove = e.target.closest('[data-remove-lot]');
+      if (remove) {
+        const lot = Query.lotById(st.lots, Number(remove.getAttribute('data-remove-lot')));
+        if (!lot) return;
+        if (!window.confirm(t('lotsAdmin.confirmRemove', { title: lot.title }))) return;
+        AU.removeLot(lot.id);
+        UI.notify(t('lotsAdmin.removed'), 'warning');
+        return;
+      }
+
+      if (e.target.closest('[data-clear]')) {
+        search = ''; auctionId = ''; categoryId = ''; status = '';
+        UI.rerender();
+      }
+    });
+
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'lot-search') { search = e.target.value; UI.rerender(); }
+    });
+
+    document.addEventListener('change', function (e) {
+      if (e.target.id === 'f-auction') { auctionId = e.target.value; UI.rerender(); }
+      if (e.target.id === 'f-category') { categoryId = e.target.value; UI.rerender(); }
+      if (e.target.id === 'f-status') { status = e.target.value; UI.rerender(); }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

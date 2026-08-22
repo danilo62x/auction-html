@@ -1,0 +1,610 @@
+{
+  "brand": "Martelo",
+  "brandFull": "Martelo — Auctions",
+  "common": {
+    "search": "Search",
+    "noResults": "No results",
+    "previous": "Previous",
+    "next": "Next",
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "remove": "Remove",
+    "add": "Add",
+    "all": "All",
+    "theme": "Theme",
+    "loading": "Loading",
+    "actions": "Actions",
+    "status": "Status",
+    "viewAll": "View all",
+    "optional": "optional",
+    "filters": "Filters",
+    "clearFilters": "Clear filters",
+    "sortBy": "Sort by",
+    "category": "Category",
+    "auction": "Auction",
+    "lot": "Lot",
+    "total": "Total",
+    "details": "Details",
+    "yes": "Yes",
+    "no": "No",
+    "none": "None",
+    "grid": "Grid",
+    "list": "List",
+    "lotsCount_one": "{{count}} lot",
+    "lotsCount_other": "{{count}} lots",
+    "bidsCount_one": "{{count}} bid",
+    "bidsCount_other": "{{count}} bids",
+    "biddersCount_one": "{{count}} bidder",
+    "biddersCount_other": "{{count}} bidders",
+    "watchersCount_one": "{{count}} person watching",
+    "watchersCount_other": "{{count}} people watching",
+    "viewsCount_one": "{{count}} view",
+    "viewsCount_other": "{{count}} views"
+  },
+  "nav": {
+    "home": "Home",
+    "auctions": "Auctions",
+    "myBids": "My bids",
+    "howItWorks": "How it works",
+    "login": "Sign in",
+    "register": "Sign up",
+    "dashboard": "Auctioneer area"
+  },
+  "appNav": {
+    "operationSection": "Operation",
+    "catalogSection": "Catalogue",
+    "accountSection": "Account",
+    "dashboard": "Overview",
+    "auctions": "Auctions",
+    "lots": "Lots",
+    "awards": "Sales",
+    "bidders": "Bidders",
+    "settings": "Settings",
+    "notifications": "Notifications",
+    "collapse": "Collapse menu",
+    "logout": "Sign out",
+    "viewSite": "View the public site",
+    "newLot": "New lot",
+    "liveTitle": "Live auction",
+    "liveDesc_one": "{{count}} lot taking bids right now",
+    "liveDesc_other": "{{count}} lots taking bids right now",
+    "openLive": "Open the list"
+  },
+  "notifications": {
+    "newBid": "New bid on lot {{name}}",
+    "lotClosing": "{{name}} closes in less than an hour",
+    "paymentReceived": "Payment confirmed: {{name}}"
+  },
+  "auth": {
+    "loginTitle": "Sign in to the auctioneer area",
+    "loginSubtitle": "Set up the sale, follow the bidding and close the deal.",
+    "registerTitle": "Create account",
+    "registerSubtitle": "Sign up to bid on the auctions that are open.",
+    "email": "E-mail",
+    "password": "Password",
+    "name": "Full name",
+    "remember": "Remember me",
+    "forgot": "Forgot password",
+    "loginCta": "Sign in",
+    "loggingIn": "Signing in",
+    "registerCta": "Create account",
+    "registering": "Creating",
+    "noAccount": "No account yet?",
+    "hasAccount": "Already have an account?",
+    "loginLink": "Sign in",
+    "loginError": "We could not sign you in. Check the details and try again.",
+    "loginSuccess": "Welcome back.",
+    "registerSuccess": "Account created.",
+    "demoTitle": "Demo account",
+    "demoHint": "Any e-mail and password work in this demo.",
+    "terms": "I have read and accept the terms of sale and the bidding rules."
+  },
+  "status": {
+    "auction": {
+      "agendado": "Scheduled",
+      "aberto": "Open",
+      "encerrado": "Closed"
+    },
+    "lot": {
+      "aberto": "Open",
+      "arrematado": "Sold",
+      "semLance": "Unsold",
+      "retirado": "Withdrawn"
+    },
+    "payment": {
+      "pendente": "Pending",
+      "pago": "Paid",
+      "atrasado": "Overdue"
+    }
+  },
+  "countdown": {
+    "endsIn": "Ends in",
+    "opensIn": "Opens in",
+    "ended": "Closed",
+    "finalSeconds": "Final call",
+    "day": "d",
+    "hour": "h",
+    "minute": "min",
+    "second": "s",
+    "closingToday": "Closes today"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Featured auction",
+      "cta": "Browse the lots",
+      "secondary": "How it works",
+      "commission": "{{percent}}% buyer's premium",
+      "byAuctioneer": "Auctioneer in charge: {{name}}",
+      "openLots_one": "{{count}} open lot",
+      "openLots_other": "{{count}} open lots"
+    },
+    "closing": {
+      "title": "Closing in the next few hours",
+      "subtitle": "The countdown runs live. When it hits zero the lot closes by itself.",
+      "empty": "No lot closes in the next few hours.",
+      "emptyDesc": "Check the open auctions to see the full catalogue."
+    },
+    "categories": {
+      "title": "Categories",
+      "subtitle": "From the executive sedan to the metal lathe.",
+      "lots_one": "{{count}} lot",
+      "lots_other": "{{count}} lots"
+    },
+    "how": {
+      "title": "How to place your first bid",
+      "subtitle": "Three steps, no paperwork.",
+      "cta": "Read the full rules"
+    },
+    "awards": {
+      "title": "Latest sales",
+      "subtitle": "Figures already include the buyer's premium.",
+      "empty": "No sale recorded yet."
+    },
+    "stats": {
+      "lots": "Lots in the catalogue",
+      "bidders": "Approved bidders",
+      "sold": "Sell-through rate",
+      "volume": "Value on the table"
+    }
+  },
+  "auctions": {
+    "title": "Auctions",
+    "subtitle": "Scheduled, open and closed — with dates, lot count and auctioneer.",
+    "filterAll": "All",
+    "empty": "No auction in this status.",
+    "emptyDesc": "Change the filter to see the other auctions.",
+    "opensAt": "Opens",
+    "closesAt": "Closes",
+    "auctioneer": "Auctioneer",
+    "commission": "Premium",
+    "location": "Viewing",
+    "view": "Open the auction"
+  },
+  "auction": {
+    "notice": "Terms of sale",
+    "payment": "Payment terms",
+    "lots": "Lots in this auction",
+    "about": "About the auction",
+    "registration": "Licence {{code}}",
+    "empty": "No lot matches this filter.",
+    "emptyDesc": "Clear the search or pick another category.",
+    "sort": {
+      "closing": "Closing first",
+      "number": "Lot number",
+      "priceAsc": "Lowest price",
+      "priceDesc": "Highest price",
+      "bids": "Most contested"
+    },
+    "scheduled": "This auction has not opened yet. Bidding starts on the opening date.",
+    "finished": "Auction closed. The figures below are the closing ones."
+  },
+  "lot": {
+    "number": "Lot {{number}}",
+    "currentPrice": "Current bid",
+    "startPrice": "Opening price",
+    "noBidsYet": "No bid so far",
+    "increment": "Increment",
+    "minimumNext": "Next minimum bid",
+    "description": "Description",
+    "report": "Condition report",
+    "history": "Bid history",
+    "historyEmpty": "This lot has no bid yet.",
+    "historyEmptyDesc": "The first bid is worth the opening price.",
+    "similar": "Similar lots",
+    "watch": "Watch",
+    "watching": "Watching",
+    "watchAdded": "Lot added to your list.",
+    "watchRemoved": "Lot removed from your list.",
+    "reserve": "This lot has a reserve price.",
+    "reserveHint": "The reserve figure is never disclosed.",
+    "reserveMet": "Reserve price met",
+    "reserveNotMet": "Reserve price not met",
+    "reserveNotMetDesc": "The lot closed unsold because the highest bid stayed below the reserve.",
+    "sold": "Sold for {{value}}",
+    "soldBy": "Buyer: {{name}}",
+    "withdrawn": "Lot withdrawn from the auction by the seller.",
+    "noSale": "Lot closed unsold.",
+    "auctionScheduled": "Bidding opens on {{date}}.",
+    "gallery": "Lot photos",
+    "auto": "Automatic",
+    "you": "You",
+    "leading": "Leading",
+    "canceled": "Cancelled",
+    "share": "Share",
+    "shareCopied": "Link copied to the clipboard."
+  },
+  "bid": {
+    "title": "Place a bid",
+    "yourBid": "Your bid",
+    "placeBid": "Confirm bid",
+    "minimum": "Minimum: {{value}}",
+    "quickBid": "Quick bid",
+    "autoTitle": "Automatic bidding",
+    "autoHint": "Set your ceiling and the robot outbids the others by the minimum increment.",
+    "autoMax": "Automatic bidding ceiling",
+    "autoActive": "Robot active up to {{value}}",
+    "autoCancel": "Turn the robot off",
+    "autoCanceled": "Automatic bidding turned off.",
+    "success": "Bid of {{value}} registered.",
+    "outbidByAuto": "You were outbid by an automatic bid of {{value}}.",
+    "errorBelow": "The bid has to be at least {{value}}.",
+    "errorClosed": "This lot no longer takes bids.",
+    "errorBlocked": "Your account is blocked from bidding.",
+    "errorLimit": "The bid goes over your approved limit of {{value}}.",
+    "errorNotEnabled": "You are not approved for this auction.",
+    "errorInvalid": "Enter a valid amount.",
+    "closedTitle": "Bidding closed",
+    "winning": "You are winning this lot.",
+    "outbid": "Your bid was outbid.",
+    "commissionNote": "A {{percent}}% buyer's premium applies on top of the hammer price."
+  },
+  "myBids": {
+    "title": "My bids",
+    "subtitle": "Everything you bid on, sorted by where you stand right now.",
+    "tabs": {
+      "ganhando": "Winning",
+      "coberto": "Outbid",
+      "arrematado": "Won"
+    },
+    "empty": "Nothing here yet.",
+    "emptyDesc": "Bid on any open lot to follow it from here.",
+    "emptyCta": "See the open auctions",
+    "yourBid": "Your bid",
+    "leadingBid": "Current bid",
+    "behind": "Needed to outbid",
+    "coverIt": "Outbid it",
+    "commission": "Premium",
+    "totalDue": "Total due",
+    "summary_one": "{{count}} lot followed",
+    "summary_other": "{{count}} lots followed"
+  },
+  "howItWorks": {
+    "title": "How it works",
+    "subtitle": "From signing up to paying for the lot, without the fine print.",
+    "stepsTitle": "Step by step",
+    "steps": {
+      "s1": {
+        "title": "Sign up and get approved",
+        "text": "Signing up takes two minutes. For vehicle and property sales we ask for photo ID and proof of address before bidding is released."
+      },
+      "s2": {
+        "title": "Study the lot",
+        "text": "Every lot carries a description, a condition report and photos. When viewing is available, the address and times show on the auction page."
+      },
+      "s3": {
+        "title": "Place your bid",
+        "text": "The first bid is worth the opening price. After that, every bid has to reach the current bid plus the lot increment."
+      },
+      "s4": {
+        "title": "Follow the countdown",
+        "text": "Each lot has its own closing time. When the countdown hits zero, the highest valid bid takes the lot."
+      },
+      "s5": {
+        "title": "Pay and collect",
+        "text": "The buyer receives an invoice with the hammer price plus the premium. Collection is released once the payment clears."
+      }
+    },
+    "feesTitle": "Fees and deadlines",
+    "fees": {
+      "commission": "Buyer's premium",
+      "commissionValue": "5% to 10% of the hammer price, stated in the terms of each auction.",
+      "payment": "Payment deadline",
+      "paymentValue": "From 24 hours to 3 business days, depending on the auction.",
+      "withdrawal": "Collection deadline",
+      "withdrawalValue": "10 to 15 calendar days after the payment clears.",
+      "giveUp": "Backing out of a purchase",
+      "giveUpValue": "A 20% penalty on the hammer price, plus the premium due."
+    },
+    "faqTitle": "Frequently asked questions",
+    "faq": {
+      "q1": "What happens when the countdown hits zero?",
+      "a1": "The lot closes at once and the highest valid bid wins. If there is a reserve price and it is not met, the lot closes unsold and may return in a future auction.",
+      "q2": "What is a reserve price?",
+      "a2": "It is the minimum agreed with the seller. It is never disclosed: you only find out the reserve was not met when the lot closes unsold.",
+      "q3": "How does automatic bidding work?",
+      "a3": "You set the ceiling you accept to pay. The system places the minimum bid for you and, whenever someone outbids it, raises by the increment up to your ceiling. Those bids show as automatic in the history.",
+      "q4": "Can I cancel a bid?",
+      "a4": "No. A bid is binding. Only the auctioneer cancels a bid, and only on proven error — in that case the lot price is recalculated straight away.",
+      "q5": "How much will I pay in total?",
+      "a5": "The hammer price plus the buyer's premium stated in the terms. Taxes, transfer and transport, where they apply, are on the buyer.",
+      "q6": "Do I have to be there to bid?",
+      "a6": "No. The whole sale runs on the site. Viewing in person is optional and lets you check the condition before bidding."
+    },
+    "ctaTitle": "Ready for your first bid?",
+    "ctaText": "The open auctions are taking bids right now.",
+    "ctaButton": "See open auctions"
+  },
+  "dashboard": {
+    "title": "Overview",
+    "subtitle": "What is on the table today and what has already closed.",
+    "kpi": {
+      "openLots": "Open lots",
+      "openLotsHint": "Taking bids right now",
+      "bidsToday": "Bids today",
+      "bidsTodayHint": "Since midnight",
+      "inDispute": "Value on the table",
+      "inDisputeHint": "Sum of the current bid on open lots",
+      "sellRate": "Sell-through rate",
+      "sellRateHint": "Lots sold among the closed ones"
+    },
+    "chart": {
+      "title": "Bids per day",
+      "hint_one": "Last {{count}} day",
+      "hint_other": "Last {{count}} days",
+      "series": "Bids"
+    },
+    "closing": {
+      "title": "Closing first",
+      "empty": "No open lot at the moment.",
+      "emptyDesc": "Open an auction to start taking bids."
+    },
+    "recent": {
+      "title": "Recent bids",
+      "empty": "No bid recorded.",
+      "emptyDesc": "Bids show up here as soon as bidders place the first one."
+    },
+    "hottest": "Most contested lots"
+  },
+  "auctionsAdmin": {
+    "title": "Auctions",
+    "subtitle": "Dates, premium, terms of sale and status of each auction.",
+    "new": "New auction",
+    "edit": "Edit auction",
+    "create": "Create auction",
+    "columns": {
+      "auction": "Auction",
+      "period": "Period",
+      "lots": "Lots",
+      "commission": "Premium",
+      "auctioneer": "Auctioneer",
+      "status": "Status"
+    },
+    "form": {
+      "title": "Title",
+      "description": "Description",
+      "notice": "Terms of sale",
+      "noticeHint": "One paragraph per line.",
+      "paymentTerms": "Payment terms",
+      "paymentTermsHint": "One item per line.",
+      "opensAt": "Opens",
+      "closesAt": "Closes",
+      "commission": "Premium (%)",
+      "auctioneer": "Auctioneer in charge",
+      "status": "Status",
+      "location": "Viewing city",
+      "categories": "Categories"
+    },
+    "saved": "Auction saved.",
+    "removed": "Auction removed.",
+    "confirmRemove": "Remove the auction \"{{title}}\" and all of its lots?",
+    "empty": "No auction registered.",
+    "emptyDesc": "Create the first auction to build the catalogue."
+  },
+  "lotsAdmin": {
+    "title": "Lots",
+    "subtitle": "Opening price, increment, reserve and status of each lot.",
+    "new": "New lot",
+    "searchPlaceholder": "Search by title or number",
+    "columns": {
+      "lot": "Lot",
+      "auction": "Auction",
+      "category": "Category",
+      "start": "Opening",
+      "increment": "Increment",
+      "reserve": "Reserve",
+      "current": "Current",
+      "bids": "Bids",
+      "closes": "Closes",
+      "status": "Status"
+    },
+    "empty": "No lot matches this filter.",
+    "emptyDesc": "Adjust the search or change the selected auction.",
+    "removed": "Lot removed.",
+    "confirmRemove": "Remove the lot \"{{title}}\"?",
+    "created": "Lot created. Fill in the details on the tabs.",
+    "closeNow": "Close now",
+    "closed": "Lot closed."
+  },
+  "lotEditor": {
+    "title": "Lot {{number}}",
+    "backToList": "Back to the lots",
+    "tabs": {
+      "data": "Data",
+      "photos": "Photos",
+      "price": "Price",
+      "bids": "Bids"
+    },
+    "data": {
+      "title": "Title",
+      "description": "Description",
+      "report": "Condition report",
+      "category": "Category",
+      "auction": "Auction",
+      "status": "Status",
+      "closesAt": "Closing time"
+    },
+    "photos": {
+      "title": "Lot photos",
+      "hint": "The first photo is the cover in the catalogue.",
+      "seed": "Image seed",
+      "add": "Add photo",
+      "remove": "Remove photo",
+      "cover": "Cover",
+      "empty": "No photo on this lot.",
+      "emptyDesc": "Add at least one photo so the lot looks right in the catalogue."
+    },
+    "price": {
+      "start": "Opening price",
+      "increment": "Minimum increment",
+      "reserve": "Reserve price",
+      "reserveHint": "Leave it empty for a lot with no reserve.",
+      "reserveOn": "This lot has a reserve price",
+      "current": "Current bid",
+      "currentHint": "Derived from the highest valid bid — it is not a field.",
+      "commission": "Auction premium",
+      "estimate": "Estimated total at the current bid"
+    },
+    "bids": {
+      "title": "Bid history",
+      "empty": "This lot has no bid yet.",
+      "emptyDesc": "As soon as someone bids, the history shows up here.",
+      "bidder": "Bidder",
+      "amount": "Amount",
+      "at": "When",
+      "type": "Type",
+      "manual": "Manual",
+      "cancel": "Cancel bid",
+      "confirmCancel": "Cancel the bid of {{value}}? The lot price is recalculated.",
+      "canceled": "Bid cancelled and price recalculated."
+    },
+    "saved": "Lot saved."
+  },
+  "awards": {
+    "title": "Sales",
+    "subtitle": "Lots sold, with buyer, premium and payment status.",
+    "columns": {
+      "lot": "Lot",
+      "buyer": "Buyer",
+      "amount": "Hammer",
+      "commission": "Premium",
+      "total": "Total",
+      "payment": "Payment",
+      "date": "Date"
+    },
+    "empty": "No sale recorded.",
+    "emptyDesc": "Sold lots show up here when the auction closes.",
+    "markPaid": "Mark as paid",
+    "markPending": "Mark as pending",
+    "markLate": "Mark as overdue",
+    "updated": "Payment status updated.",
+    "kpi": {
+      "sold": "Lots sold",
+      "revenue": "Hammer total",
+      "commission": "Auctioneer premium",
+      "pending": "Outstanding"
+    },
+    "filterPayment": "Payment",
+    "paidAt": "Paid on {{date}}"
+  },
+  "bidders": {
+    "title": "Bidders",
+    "subtitle": "Approval per auction, document, limit and blocking.",
+    "columns": {
+      "bidder": "Bidder",
+      "document": "Document",
+      "joined": "Signed up",
+      "limit": "Limit",
+      "auctions": "Approved for",
+      "status": "Status"
+    },
+    "noLimit": "No limit",
+    "blocked": "Blocked",
+    "active": "Active",
+    "block": "Block",
+    "unblock": "Unblock",
+    "blockedToast": "Bidder blocked.",
+    "unblockedToast": "Bidder released.",
+    "enrollTitle": "Auction approval",
+    "enrollHint": "Tick the auctions this bidder is allowed to bid on.",
+    "enrollUpdated": "Approval updated.",
+    "limitLabel": "Approved limit",
+    "limitSaved": "Limit updated.",
+    "empty": "No bidder matches this filter.",
+    "emptyDesc": "Change the auction filter or clear the search.",
+    "searchPlaceholder": "Search by name or document",
+    "filterAuction": "Auction",
+    "onlyBlocked": "Blocked only"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Profile, auction house, default rules and preferences.",
+    "tabs": {
+      "profile": "Profile",
+      "house": "Auction house",
+      "rules": "Default rules",
+      "preferences": "Preferences"
+    },
+    "profile": {
+      "name": "Name",
+      "email": "E-mail",
+      "role": "Role",
+      "registration": "Auctioneer licence",
+      "phone": "Phone"
+    },
+    "house": {
+      "name": "Legal name",
+      "document": "Company number",
+      "address": "Address",
+      "city": "City",
+      "site": "Website"
+    },
+    "rules": {
+      "commission": "Default premium (%)",
+      "increment": "Default increment",
+      "paymentDays": "Payment deadline (days)",
+      "withdrawalDays": "Collection deadline (days)",
+      "autoExtend": "Extend the lot by 3 minutes on every bid in the final call",
+      "requireDocs": "Require an approved document before releasing a bidder",
+      "hideReserve": "Never disclose the reserve price to bidders"
+    },
+    "preferences": {
+      "darkMode": "Dark theme",
+      "darkModeHint": "Applies to the public site and to the auctioneer area.",
+      "language": "Language",
+      "emailAlerts": "E-mail me on every bid in the final call",
+      "cookieBanner": "Show the cookie notice again"
+    },
+    "danger": {
+      "title": "Reset the demo",
+      "text": "Puts auctions, lots and bids back to the original data.",
+      "button": "Reset data",
+      "done": "Data reset."
+    },
+    "saved": "Settings saved."
+  },
+  "notFound": {
+    "title": "Lot not found",
+    "text": "The page you looked for has left the auction. Go back to the catalogue to find another lot.",
+    "home": "Go to the home page",
+    "auctions": "See the auctions"
+  },
+  "cookie": {
+    "title": "This site uses cookies",
+    "desc": "We only keep what is needed to remember your theme, your language and the lots you watch.",
+    "policy": "Privacy policy",
+    "accept": "Accept",
+    "decline": "Decline"
+  },
+  "footer": {
+    "tagline": "Online auction house: sales with lots, bidding against the clock, hammer price and premium worked out on the spot.",
+    "rights": "All rights reserved.",
+    "notice": "Terms of sale",
+    "help": "Help",
+    "privacy": "Privacy",
+    "terms": "Terms of use"
+  }
+}

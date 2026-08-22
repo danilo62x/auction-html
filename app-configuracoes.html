@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Martelo — Leilões</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/au.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</head>
+<body data-shell="app">
+  <div id="page"></div>
+
+  <script>
+    // Configurações: perfil, casa de leilões, regras padrão e preferências
+    // (tema, idioma, banner de cookies e restaurar a demonstração).
+    const CONTROL = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+
+    let tab = 0;
+    const user = Auth.getUser() || {};
+    let profile = {
+      name: user.name || '',
+      email: user.email || '',
+      role: user.role || '',
+      registration: user.registration || '',
+      phone: '(11) 3255-4180',
+    };
+    let house = {
+      name: 'Martelo Leilões Ltda.',
+      document: '18.***.***/0001-92',
+      address: 'Rua Boa Vista, 254 — conjunto 91',
+      city: 'São Paulo/SP',
+      site: 'martelo.com.br',
+    };
+    let rules = {
+      commission: 5,
+      increment: 500,
+      paymentDays: 2,
+      withdrawalDays: 10,
+      autoExtend: true,
+      requireDocs: true,
+      hideReserve: true,
+    };
+    let emailAlerts = true;
+
+    const field = (id, label, value, type, span) =>
+      '<div' + (span ? ' class="sm:col-span-2"' : '') + '>' +
+      '<label class="mb-1.5 block text-sm font-medium text-heading" for="' + id + '">' + UI.esc(label) + '</label>' +
+      '<input id="' + id + '" type="' + (type || 'text') + '" value="' + UI.esc(value) + '" class="' + CONTROL + '"/></div>';
+
+    const saveButton = (attr, label) =>
+      '<button type="button" ' + attr + ' class="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' +
+      UI.icon('check', { size: 16 }) + UI.esc(label) + '</button>';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('settings.title'));
+
+      const profileTab =
+        '<div class="grid gap-4 sm:grid-cols-2">' +
+        field('p-name', t('settings.profile.name'), profile.name) +
+        field('p-email', t('settings.profile.email'), profile.email, 'email') +
+        field('p-role', t('settings.profile.role'), profile.role) +
+        field('p-registration', t('settings.profile.registration'), profile.registration) +
+        field('p-phone', t('settings.profile.phone'), profile.phone) +
+        '<div class="sm:col-span-2">' + saveButton('data-save-profile', t('common.save')) + '</div></div>';
+
+      const houseTab =
+        '<div class="grid gap-4 sm:grid-cols-2">' +
+        field('h-name', t('settings.house.name'), house.name, 'text', true) +
+        field('h-document', t('settings.house.document'), house.document) +
+        field('h-city', t('settings.house.city'), house.city) +
+        field('h-address', t('settings.house.address'), house.address, 'text', true) +
+        field('h-site', t('settings.house.site'), house.site) +
+        '<div class="sm:col-span-2">' + saveButton('data-save-generic', t('common.save')) + '</div></div>';
+
+      const numberField = (id, label, value, min, max, step) =>
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="' + id + '">' + esc(label) + '</label>' +
+        '<input id="' + id + '" type="number" min="' + min + '"' + (max != null ? ' max="' + max + '"' : '') +
+        (step != null ? ' step="' + step + '"' : '') + ' value="' + esc(value) + '" class="' + CONTROL + '"/></div>';
+
+      const rulesTab =
+        '<div class="space-y-5"><div class="grid gap-4 sm:grid-cols-2">' +
+        numberField('r-commission', t('settings.rules.commission'), rules.commission, 0, 30, 0.5) +
+        numberField('r-increment', t('settings.rules.increment'), rules.increment, 1, null, 50) +
+        numberField('r-paymentDays', t('settings.rules.paymentDays'), rules.paymentDays, 0) +
+        numberField('r-withdrawalDays', t('settings.rules.withdrawalDays'), rules.withdrawalDays, 0) +
+        '</div><ul class="divide-y divide-themed">' +
+        ['autoExtend', 'requireDocs', 'hideReserve'].map(function (key) {
+          return '<li class="flex items-center justify-between gap-4 py-3">' +
+            '<span class="min-w-0 text-sm text-body">' + esc(t('settings.rules.' + key)) + '</span>' +
+            UI.switchToggle(rules[key], 'data-rule="' + key + '"') + '</li>';
+        }).join('') +
+        '</ul>' + saveButton('data-save-generic', t('common.save')) + '</div>';
+
+      const preferencesTab =
+        '<div class="space-y-6">' +
+        '<div class="flex items-center justify-between gap-4"><div class="min-w-0">' +
+        '<p class="text-sm font-medium text-heading">' + esc(t('settings.preferences.darkMode')) + '</p>' +
+        '<p class="mt-0.5 text-xs text-muted">' + esc(t('settings.preferences.darkModeHint')) + '</p></div>' +
+        UI.switchToggle(State.get().darkMode, 'data-toggle-dark') + '</div>' +
+        '<div><p class="mb-2 text-sm font-medium text-heading">' + esc(t('settings.preferences.language')) + '</p>' +
+        '<div class="flex flex-wrap gap-2">' +
+        I18n.LANGUAGES.map(function (l) {
+          const active = UI.lang() === l.code;
+          return '<button type="button" data-lang="' + l.code + '" class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition ' +
+            (active
+              ? 'border-brand-500 bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400'
+              : 'border-themed text-body hover:text-heading') + '">' +
+            '<span aria-hidden="true">' + l.flag + '</span>' + esc(l.label) + '</button>';
+        }).join('') +
+        '</div></div>' +
+        '<div class="flex items-center justify-between gap-4 border-t border-themed pt-5">' +
+        '<span class="min-w-0 text-sm text-body">' + esc(t('settings.preferences.emailAlerts')) + '</span>' +
+        UI.switchToggle(emailAlerts, 'data-toggle-alerts') + '</div>' +
+        '<div class="border-t border-themed pt-5">' +
+        '<button type="button" data-cookie-banner class="inline-flex h-11 items-center gap-2 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+        icon('cookie', { size: 16 }) + esc(t('settings.preferences.cookieBanner')) + '</button></div>' +
+        '<div class="rounded-xl border border-error-200 bg-error-50 p-5 dark:border-error-500/30 dark:bg-error-500/10">' +
+        '<p class="text-sm font-semibold text-error-700 dark:text-error-500">' + esc(t('settings.danger.title')) + '</p>' +
+        '<p class="mt-1 text-xs text-muted">' + esc(t('settings.danger.text')) + '</p>' +
+        '<button type="button" data-reset class="mt-4 inline-flex h-10 items-center gap-2 rounded-lg bg-error-500 px-4 text-sm font-medium text-white transition hover:bg-error-600">' +
+        icon('refresh-cw', { size: 16 }) + esc(t('settings.danger.button')) + '</button></div>' +
+        '</div>';
+
+      const panels = [profileTab, houseTab, rulesTab, preferencesTab];
+
+      document.getElementById('page').innerHTML =
+        '<div>' +
+        UI.pageHeader({ title: t('settings.title'), subtitle: t('settings.subtitle') }) +
+        '<div class="surface-card rounded-2xl border p-5">' +
+        UI.tabs(
+          [
+            { label: t('settings.tabs.profile'), icon: 'user' },
+            { label: t('settings.tabs.house'), icon: 'briefcase' },
+            { label: t('settings.tabs.rules'), icon: 'shield' },
+            { label: t('settings.tabs.preferences'), icon: 'settings' },
+          ],
+          tab
+        ) +
+        '<div class="pt-5 text-sm text-body" role="tabpanel">' + panels[tab] + '</div></div></div>';
+    };
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) { tab = Number(tabBtn.getAttribute('data-tab')); UI.rerender(); return; }
+
+      if (e.target.closest('[data-save-profile]')) {
+        Auth.updateProfile({ name: profile.name, email: profile.email, role: profile.role, registration: profile.registration });
+        UI.notifySuccess(t('settings.saved'));
+        UI.updateShell();
+        return;
+      }
+
+      if (e.target.closest('[data-save-generic]')) { UI.notifySuccess(t('settings.saved')); return; }
+
+      const rule = e.target.closest('[data-rule]');
+      if (rule) {
+        const key = rule.getAttribute('data-rule');
+        rules[key] = !rules[key];
+        UI.rerender();
+        return;
+      }
+
+      if (e.target.closest('[data-toggle-alerts]')) { emailAlerts = !emailAlerts; UI.rerender(); return; }
+      if (e.target.closest('[data-cookie-banner]')) { State.openCookieBanner(); return; }
+
+      if (e.target.closest('[data-reset]')) {
+        AU.reset();
+        UI.notify(t('settings.danger.done'), 'warning');
+      }
+    });
+
+    function bindField(e) {
+      const profileMap = { 'p-name': 'name', 'p-email': 'email', 'p-role': 'role', 'p-registration': 'registration', 'p-phone': 'phone' };
+      const houseMap = { 'h-name': 'name', 'h-document': 'document', 'h-city': 'city', 'h-address': 'address', 'h-site': 'site' };
+      const rulesMap = { 'r-commission': 'commission', 'r-increment': 'increment', 'r-paymentDays': 'paymentDays', 'r-withdrawalDays': 'withdrawalDays' };
+      if (profileMap[e.target.id]) { profile[profileMap[e.target.id]] = e.target.value; return; }
+      if (houseMap[e.target.id]) { house[houseMap[e.target.id]] = e.target.value; return; }
+      if (rulesMap[e.target.id]) rules[rulesMap[e.target.id]] = Number(e.target.value);
+    }
+
+    document.addEventListener('input', bindField);
+    document.addEventListener('change', bindField);
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

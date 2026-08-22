@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Martelo — Leilões</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts@3.49.1/dist/apexcharts.min.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/au.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</head>
+<body data-shell="app">
+  <div id="page"></div>
+
+  <script>
+    // Visão geral: KPIs, lances por dia, lotes mais disputados, encerrando
+    // primeiro e lances recentes.
+    const DAYS = 14;
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AU.get();
+      UI.setTitle(t('dashboard.title'));
+
+      const series = Query.bidsByDay(st.bids, DAYS);
+      const closing = Query.closingSoon(st.lots, st.auctions, 5);
+      const recent = Query.recentBids(st.bids, 6);
+      const hottest = Query.hottestLots(Query.liveLots(st.lots, st.auctions), st.bids, 5);
+      const maxBids = Math.max.apply(null, [1].concat(hottest.map((l) => Query.bidCount(st.bids, l.id))));
+
+      const kpis =
+        '<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">' +
+        UI.kpiCard({ title: t('dashboard.kpi.openLots'), value: UI.fmtNumber(Query.liveLots(st.lots, st.auctions).length), hint: t('dashboard.kpi.openLotsHint'), icon: 'package', accent: 'brand' }) +
+        UI.kpiCard({ title: t('dashboard.kpi.bidsToday'), value: UI.fmtNumber(Query.bidsToday(st.bids)), hint: t('dashboard.kpi.bidsTodayHint'), icon: 'gavel', accent: 'info' }) +
+        UI.kpiCard({ title: t('dashboard.kpi.inDispute'), value: UI.fmtCurrencyCompact(Query.valueInDispute(st.lots, st.auctions, st.bids)), hint: t('dashboard.kpi.inDisputeHint'), icon: 'dollar', accent: 'success' }) +
+        UI.kpiCard({ title: t('dashboard.kpi.sellRate'), value: UI.fmtPercent(Query.sellThroughRate(st.lots)), hint: t('dashboard.kpi.sellRateHint'), icon: 'trending-up', accent: 'warning' }) +
+        '</div>';
+
+      const chartSection =
+        '<section class="surface-card min-w-0 rounded-2xl border p-5 xl:col-span-2">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<h2 class="text-base font-semibold text-heading">' + esc(t('dashboard.chart.title')) + '</h2>' +
+        '<p class="text-xs text-muted">' + esc(t('dashboard.chart.hint', { count: DAYS })) + '</p></div>' +
+        '<div class="mt-4 min-w-0 overflow-hidden"><div id="bids-chart"></div></div></section>';
+
+      const hottestSection =
+        '<section class="surface-card min-w-0 rounded-2xl border p-5">' +
+        '<h2 class="text-base font-semibold text-heading">' + esc(t('dashboard.hottest')) + '</h2>' +
+        (hottest.length
+          ? '<ul class="mt-4 space-y-4">' + hottest.map(function (lot) {
+              const count = Query.bidCount(st.bids, lot.id);
+              return '<li class="min-w-0"><div class="flex items-center justify-between gap-3">' +
+                '<a href="app-lote.html?id=' + lot.id + '" class="min-w-0 truncate text-sm font-medium text-heading hover:text-brand-600 dark:hover:text-brand-400">' + esc(lot.title) + '</a>' +
+                '<span class="shrink-0 text-xs font-semibold text-muted">' + count + '</span></div>' +
+                '<div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">' +
+                '<span class="block h-full rounded-full bg-brand-500" style="width:' + ((count / maxBids) * 100) + '%"></span></div></li>';
+            }).join('') + '</ul>'
+          : UI.emptyState({ icon: 'gavel', title: t('dashboard.recent.empty'), description: t('dashboard.recent.emptyDesc') })) +
+        '</section>';
+
+      const closingSection =
+        '<section class="surface-card min-w-0 rounded-2xl border p-5">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<h2 class="text-base font-semibold text-heading">' + esc(t('dashboard.closing.title')) + '</h2>' +
+        '<a href="app-lotes.html" class="text-xs font-medium text-brand-500 hover:text-brand-600">' + esc(t('common.viewAll')) + '</a></div>' +
+        (closing.length
+          ? '<ul class="mt-4 divide-y divide-themed">' + closing.map(function (lot) {
+              return '<li class="flex items-center gap-3 py-3">' +
+                '<img src="' + esc(Data.auImage(lot.seeds[0] || lot.slug, 120, 120)) + '" alt="" loading="lazy" class="h-11 w-11 shrink-0 rounded-lg object-cover"/>' +
+                '<div class="min-w-0 flex-1">' +
+                '<a href="app-lote.html?id=' + lot.id + '" class="block truncate text-sm font-medium text-heading hover:text-brand-600 dark:hover:text-brand-400">' + esc(lot.title) + '</a>' +
+                '<p class="truncate text-xs text-muted">' + esc(UI.fmtCurrency(Query.currentPrice(lot, st.bids))) + ' · ' +
+                esc(t('common.bidsCount', { count: Query.bidCount(st.bids, lot.id) })) + '</p></div>' +
+                UI.countdown(lot.closesAt, { size: 'sm', className: 'shrink-0' }) + '</li>';
+            }).join('') + '</ul>'
+          : UI.emptyState({ icon: 'timer', title: t('dashboard.closing.empty'), description: t('dashboard.closing.emptyDesc') })) +
+        '</section>';
+
+      const recentSection =
+        '<section class="surface-card min-w-0 rounded-2xl border p-5">' +
+        '<h2 class="text-base font-semibold text-heading">' + esc(t('dashboard.recent.title')) + '</h2>' +
+        (recent.length
+          ? '<ul class="mt-4 divide-y divide-themed">' + recent.map(function (bid) {
+              const lot = Query.lotById(st.lots, bid.lotId);
+              const bidder = Query.bidderById(st.bidders, bid.bidderId);
+              return '<li class="flex items-center gap-3 py-3">' +
+                UI.avatar(bidder && bidder.avatar, bidder && bidder.name, 'sm') +
+                '<div class="min-w-0 flex-1">' +
+                '<p class="truncate text-sm font-medium text-heading">' + esc(bidder ? bidder.name : '—') + '</p>' +
+                '<p class="truncate text-xs text-muted">' + esc(lot ? lot.title : '—') + '</p></div>' +
+                '<div class="shrink-0 text-right">' +
+                '<p class="text-sm font-semibold text-heading">' + esc(UI.fmtCurrency(bid.amount)) + '</p>' +
+                '<p class="text-xs text-muted">' +
+                (bid.auto ? '<span class="mr-1 inline-flex items-center">' + icon('zap', { size: 11 }) + '</span>' : '') +
+                esc(UI.fmtDateTime(bid.at)) + '</p></div></li>';
+            }).join('') + '</ul>'
+          : UI.emptyState({ icon: 'gavel', title: t('dashboard.recent.empty'), description: t('dashboard.recent.emptyDesc') })) +
+        '</section>';
+
+      document.getElementById('page').innerHTML =
+        '<div>' +
+        UI.pageHeader({ title: t('dashboard.title'), subtitle: t('dashboard.subtitle') }) +
+        kpis +
+        '<div class="mt-6 grid gap-6 xl:grid-cols-3">' + chartSection + hottestSection + '</div>' +
+        '<div class="mt-6 grid gap-6 xl:grid-cols-2">' + closingSection + recentSection + '</div>' +
+        '</div>';
+
+      UI.chart(document.getElementById('bids-chart'), {
+        type: 'area',
+        height: 280,
+        series: [{ name: t('dashboard.chart.series'), data: series.map((p) => p.value) }],
+        options: {
+          xaxis: {
+            categories: series.map((p) => UI.fmtDayMonth(p.label)),
+            labels: { rotate: 0, hideOverlappingLabels: true },
+            tickAmount: 6,
+          },
+          yaxis: { labels: { formatter: (v) => String(Math.round(v)) } },
+          fill: { type: 'gradient', gradient: { opacityFrom: 0.35, opacityTo: 0.05 } },
+        },
+      });
+    };
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Martelo — Leilões</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/au.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</head>
+<body data-shell="public">
+  <div id="page"></div>
+
+  <script>
+    // Meus lances: os lotes em que o visitante deu lance, classificados
+    // comparando o lance dele com o maior lance de cada lote.
+    const GROUPS = [
+      { value: 'ganhando', icon: 'trending-up' },
+      { value: 'coberto', icon: 'trending-down' },
+      { value: 'arrematado', icon: 'award' },
+    ];
+    const ACCENT = {
+      ganhando: 'text-success-600',
+      coberto: 'text-warning-600',
+      arrematado: 'text-brand-600 dark:text-brand-400',
+    };
+
+    let group = 'ganhando';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AU.get();
+      UI.setTitle(t('myBids.title'));
+
+      const rows = Query.myLots(st.lots, st.bids, AU.VISITOR_BIDDER_ID);
+      const visible = Query.myLotsByGroup(rows, group);
+
+      const tabs = GROUPS.map(function (item) {
+        const count = Query.myLotsByGroup(rows, item.value).length;
+        const active = group === item.value;
+        return '<button type="button" data-group="' + item.value + '" class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition ' +
+          (active ? 'bg-brand-500 text-white' : 'surface-card border border-themed text-body hover:text-heading') + '">' +
+          icon(item.icon, { size: 15 }) + esc(t('myBids.tabs.' + item.value)) +
+          '<span class="rounded-full px-1.5 text-xs font-semibold ' + (active ? 'bg-white/20' : 'bg-gray-100 dark:bg-gray-800') + '">' + count + '</span></button>';
+      }).join('');
+
+      const list = visible.length
+        ? '<ul class="flex flex-col gap-4">' + visible.map(function (row) {
+            const auction = Query.auctionById(st.auctions, row.lot.auctionId);
+            const award = Query.awardOfLot(st.awards, row.lot.id);
+            const behind = Math.max(0, row.leading.amount + row.lot.increment - row.myBid.amount);
+            const live = row.lot.status === 'aberto' && auction && auction.status === 'aberto';
+            const href = 'lote.html?slug=' + encodeURIComponent(row.lot.slug);
+
+            const thirdCell =
+              row.group === 'arrematado' && award
+                ? '<p class="text-xs text-muted">' + esc(t('myBids.totalDue')) + '</p>' +
+                  '<p class="truncate text-sm font-semibold text-heading">' + esc(UI.fmtCurrency(award.amount + award.commission)) + '</p>'
+                : row.group === 'coberto'
+                  ? '<p class="text-xs text-muted">' + esc(t('myBids.behind')) + '</p>' +
+                    '<p class="truncate text-sm font-semibold text-warning-600">' + esc(UI.fmtCurrency(behind)) + '</p>'
+                  : '<p class="text-xs text-muted">' + esc(t('common.status')) + '</p>' +
+                    '<p class="truncate text-sm font-semibold text-success-600">' + esc(t('bid.winning')) + '</p>';
+
+            return '<li class="surface-card rounded-2xl border p-4">' +
+              '<div class="flex flex-col gap-4 sm:flex-row">' +
+              '<a href="' + href + '" class="shrink-0">' +
+              '<img src="' + esc(Data.auImage(row.lot.seeds[0] || row.lot.slug, 240, 200)) + '" alt="' + esc(row.lot.title) + '" loading="lazy" class="h-24 w-full rounded-xl object-cover sm:w-36"/></a>' +
+              '<div class="min-w-0 flex-1">' +
+              '<p class="truncate text-xs text-muted">' + esc(auction ? auction.title : '') + '</p>' +
+              '<a href="' + href + '" class="mt-0.5 block truncate font-semibold text-heading transition hover:text-brand-600 dark:hover:text-brand-400">' + esc(row.lot.title) + '</a>' +
+              '<div class="mt-3 grid gap-3 sm:grid-cols-3">' +
+              '<div class="min-w-0"><p class="text-xs text-muted">' + esc(t('myBids.yourBid')) + '</p>' +
+              '<p class="truncate text-sm font-semibold text-heading">' + esc(UI.fmtCurrency(row.myBid.amount)) + '</p></div>' +
+              '<div class="min-w-0"><p class="text-xs text-muted">' + esc(t('myBids.leadingBid')) + '</p>' +
+              '<p class="truncate text-sm font-semibold ' + ACCENT[row.group] + '">' + esc(UI.fmtCurrency(row.leading.amount)) + '</p></div>' +
+              '<div class="min-w-0">' + thirdCell + '</div></div>' +
+              (row.group === 'arrematado' && award
+                ? '<p class="mt-2 text-xs text-muted">' + esc(t('myBids.commission')) + ': ' + esc(UI.fmtCurrency(award.commission)) + '</p>'
+                : '') +
+              '</div>' +
+              '<div class="flex shrink-0 flex-row items-center justify-between gap-3 sm:flex-col sm:items-end sm:justify-center">' +
+              (live ? UI.countdown(row.lot.closesAt, { size: 'sm', withIcon: true }) : UI.lotStatusPill(row.lot.status)) +
+              '<a href="' + href + '" class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' +
+              esc(row.group === 'coberto' && live ? t('myBids.coverIt') : t('common.details')) + icon('arrow-right', { size: 15 }) + '</a>' +
+              '</div></div></li>';
+          }).join('') + '</ul>'
+        : '<div class="surface-card rounded-2xl border">' +
+          UI.emptyState({
+            icon: 'gavel',
+            title: t('myBids.empty'),
+            description: t('myBids.emptyDesc'),
+            action: '<a href="leiloes.html" class="inline-flex h-11 items-center rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' +
+              esc(t('myBids.emptyCta')) + '</a>',
+          }) + '</div>';
+
+      document.getElementById('page').innerHTML =
+        '<div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">' +
+        '<header class="mb-6">' +
+        '<h1 class="text-title-sm font-bold text-heading">' + esc(t('myBids.title')) + '</h1>' +
+        '<p class="mt-1 text-sm text-muted">' + esc(t('myBids.subtitle')) + '</p>' +
+        '<p class="mt-2 text-xs text-muted">' + esc(t('myBids.summary', { count: rows.length })) + '</p></header>' +
+        '<div class="mb-6 flex flex-wrap gap-2">' + tabs + '</div>' + list + '</div>';
+    };
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-group]');
+      if (!btn) return;
+      group = btn.getAttribute('data-group');
+      UI.rerender();
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

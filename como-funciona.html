@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Martelo — Leilões</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/au.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</head>
+<body data-shell="public">
+  <div id="page"></div>
+
+  <script>
+    // Como funciona: passo a passo, taxas e prazos, FAQ em acordeão.
+    const STEPS = [
+      { key: 's1', icon: 'user-check' },
+      { key: 's2', icon: 'search' },
+      { key: 's3', icon: 'gavel' },
+      { key: 's4', icon: 'timer' },
+      { key: 's5', icon: 'wallet' },
+    ];
+    const FEES = [
+      { key: 'commission', icon: 'percent' },
+      { key: 'payment', icon: 'credit-card' },
+      { key: 'withdrawal', icon: 'truck' },
+      { key: 'giveUp', icon: 'alert-triangle' },
+    ];
+    const FAQ = ['q1', 'q2', 'q3', 'q4', 'q5', 'q6'];
+
+    let open = 'q1';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('howItWorks.title'));
+
+      const steps = STEPS.map(function (step, i) {
+        return '<li class="surface-card flex gap-4 rounded-2xl border p-5">' +
+          '<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' +
+          icon(step.icon, { size: 20 }) + '</span><div class="min-w-0">' +
+          '<p class="text-xs font-semibold uppercase tracking-wider text-brand-500">' + String(i + 1).padStart(2, '0') + '</p>' +
+          '<h3 class="mt-1 font-semibold text-heading">' + esc(t('howItWorks.steps.' + step.key + '.title')) + '</h3>' +
+          '<p class="mt-1.5 text-sm leading-relaxed text-muted">' + esc(t('howItWorks.steps.' + step.key + '.text')) + '</p></div></li>';
+      }).join('');
+
+      const fees = FEES.map(function (fee) {
+        return '<div class="surface-card rounded-2xl border p-5">' +
+          '<dt class="flex items-center gap-2 font-semibold text-heading">' +
+          icon(fee.icon, { size: 16, className: 'text-brand-500' }) + esc(t('howItWorks.fees.' + fee.key)) + '</dt>' +
+          '<dd class="mt-2 text-sm text-muted">' + esc(t('howItWorks.fees.' + fee.key + 'Value')) + '</dd></div>';
+      }).join('');
+
+      const faq = FAQ.map(function (key) {
+        const expanded = open === key;
+        return '<div>' +
+          '<button type="button" data-faq="' + key + '" aria-expanded="' + (expanded ? 'true' : 'false') + '" class="flex w-full items-center justify-between gap-4 px-5 py-4 text-left">' +
+          '<span class="min-w-0 text-sm font-medium text-heading">' + esc(t('howItWorks.faq.' + key)) + '</span>' +
+          icon(expanded ? 'chevron-up' : 'chevron-down', { size: 18, className: 'shrink-0 text-muted' }) + '</button>' +
+          (expanded
+            ? '<p class="px-5 pb-5 text-sm leading-relaxed text-muted">' + esc(t('howItWorks.faq.' + key.replace('q', 'a'))) + '</p>'
+            : '') +
+          '</div>';
+      }).join('');
+
+      document.getElementById('page').innerHTML =
+        '<div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">' +
+        '<header class="mb-10">' +
+        '<h1 class="text-title-sm font-bold text-heading">' + esc(t('howItWorks.title')) + '</h1>' +
+        '<p class="mt-2 text-base text-muted">' + esc(t('howItWorks.subtitle')) + '</p></header>' +
+        '<section><h2 class="text-xl font-bold text-heading">' + esc(t('howItWorks.stepsTitle')) + '</h2>' +
+        '<ol class="mt-5 space-y-4">' + steps + '</ol></section>' +
+        '<section class="mt-12"><h2 class="text-xl font-bold text-heading">' + esc(t('howItWorks.feesTitle')) + '</h2>' +
+        '<dl class="mt-5 grid gap-4 sm:grid-cols-2">' + fees + '</dl></section>' +
+        '<section class="mt-12"><h2 class="text-xl font-bold text-heading">' + esc(t('howItWorks.faqTitle')) + '</h2>' +
+        '<div class="surface-card mt-5 divide-y divide-themed overflow-hidden rounded-2xl border">' + faq + '</div></section>' +
+        '<section class="mt-12 overflow-hidden rounded-2xl bg-brand-500 px-6 py-10 text-center">' +
+        '<h2 class="text-2xl font-bold text-white">' + esc(t('howItWorks.ctaTitle')) + '</h2>' +
+        '<p class="mt-2 text-sm text-white/80">' + esc(t('howItWorks.ctaText')) + '</p>' +
+        '<a href="leiloes.html" class="mt-6 inline-flex h-11 items-center gap-2 rounded-lg bg-white px-6 text-sm font-semibold text-brand-600 transition hover:bg-brand-50">' +
+        icon('gavel', { size: 16 }) + esc(t('howItWorks.ctaButton')) + '</a></section>' +
+        '</div>';
+    };
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-faq]');
+      if (!btn) return;
+      const key = btn.getAttribute('data-faq');
+      open = open === key ? null : key;
+      UI.rerender();
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Martelo — Leilões</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/au.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</head>
+<body data-shell="app">
+  <div id="page"></div>
+
+  <script>
+    // Pregões (área do leiloeiro): CRUD com data de abertura/encerramento,
+    // comissão, situação, leiloeiro, categorias, edital e condições.
+    const STATUSES = ['agendado', 'aberto', 'encerrado'];
+    const CONTROL = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    const AREA = 'w-full rounded-lg border border-themed bg-transparent p-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+
+    let modalOpen = false;
+    let form = null;
+
+    function toForm(auction, fallbackAuctioneer) {
+      if (!auction) {
+        return {
+          id: null,
+          title: '',
+          description: '',
+          notice: '',
+          paymentTerms: '',
+          opensAt: Format.toInputDateTime(new Date().toISOString()),
+          closesAt: Format.toInputDateTime(new Date(Date.now() + 7 * 86400000).toISOString()),
+          commissionPercent: 5,
+          auctioneerId: fallbackAuctioneer || 1,
+          status: 'agendado',
+          location: '',
+          categoryIds: [],
+        };
+      }
+      return {
+        id: auction.id,
+        title: auction.title,
+        description: auction.description,
+        notice: auction.notice.join('\n'),
+        paymentTerms: auction.paymentTerms.join('\n'),
+        opensAt: Format.toInputDateTime(auction.opensAt),
+        closesAt: Format.toInputDateTime(auction.closesAt),
+        commissionPercent: auction.commissionPercent,
+        auctioneerId: auction.auctioneerId,
+        status: auction.status,
+        location: auction.location,
+        categoryIds: auction.categoryIds.slice(),
+      };
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AU.get();
+      UI.setTitle(t('auctionsAdmin.title'));
+      registerModalHook();
+
+      const rows = st.auctions.slice().sort((a, b) => b.opensAt.localeCompare(a.opensAt));
+
+      const th = (label, right) =>
+        '<th class="px-5 py-3 ' + (right ? 'text-right ' : '') + 'font-medium">' + esc(label) + '</th>';
+
+      const table =
+        '<div class="surface-card overflow-hidden rounded-2xl border"><div class="overflow-x-auto">' +
+        '<table class="w-full min-w-[52rem] text-left text-sm"><thead>' +
+        '<tr class="border-b border-themed text-xs uppercase tracking-wider text-muted">' +
+        th(t('auctionsAdmin.columns.auction')) + th(t('auctionsAdmin.columns.period')) + th(t('auctionsAdmin.columns.lots')) +
+        th(t('auctionsAdmin.columns.commission')) + th(t('auctionsAdmin.columns.auctioneer')) + th(t('auctionsAdmin.columns.status')) +
+        th(t('common.actions'), true) + '</tr></thead><tbody>' +
+        rows.map(function (auction) {
+          const auctioneer = Query.auctioneerById(st.auctioneers, auction.auctioneerId);
+          return '<tr class="border-b border-themed last:border-0">' +
+            '<td class="max-w-[22rem] px-5 py-3">' +
+            '<a href="leilao.html?slug=' + encodeURIComponent(auction.slug) + '" class="block truncate font-medium text-heading hover:text-brand-600 dark:hover:text-brand-400">' + esc(auction.title) + '</a>' +
+            '<span class="block truncate text-xs text-muted">' + esc(auction.location) + '</span></td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-muted">' + esc(UI.fmtDate(auction.opensAt)) + ' — ' + esc(UI.fmtDate(auction.closesAt)) + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3">' +
+            '<span class="font-medium text-body">' + Query.lotsOfAuction(st.lots, auction.id).length + '</span>' +
+            '<span class="ml-2 text-xs text-muted">' + esc(UI.fmtCurrencyCompact(Query.auctionVolume(st.lots, st.bids, auction.id))) + '</span></td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-body">' + auction.commissionPercent + '%</td>' +
+            '<td class="max-w-[12rem] truncate px-5 py-3 text-body">' + esc(auctioneer ? auctioneer.name : '—') + '</td>' +
+            '<td class="px-5 py-3">' + UI.auctionStatusPill(auction.status) + '</td>' +
+            '<td class="px-5 py-3"><div class="flex items-center justify-end gap-1">' +
+            '<button type="button" data-edit="' + auction.id + '" title="' + esc(t('common.edit')) + '" aria-label="' + esc(t('common.edit')) +
+            '" class="rounded-lg border border-themed p-2 text-muted transition hover:text-brand-600">' + icon('edit', { size: 15 }) + '</button>' +
+            '<button type="button" data-remove="' + auction.id + '" title="' + esc(t('common.remove')) + '" aria-label="' + esc(t('common.remove')) +
+            '" class="rounded-lg border border-themed p-2 text-muted transition hover:border-error-300 hover:text-error-500">' + icon('trash', { size: 15 }) + '</button>' +
+            '</div></td></tr>';
+        }).join('') +
+        '</tbody></table></div></div>';
+
+      const empty =
+        '<div class="surface-card rounded-2xl border">' +
+        UI.emptyState({
+          icon: 'gavel',
+          title: t('auctionsAdmin.empty'),
+          description: t('auctionsAdmin.emptyDesc'),
+          action: '<button type="button" data-new class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">' + esc(t('auctionsAdmin.new')) + '</button>',
+        }) + '</div>';
+
+      document.getElementById('page').innerHTML =
+        '<div>' +
+        UI.pageHeader({
+          title: t('auctionsAdmin.title'),
+          subtitle: t('auctionsAdmin.subtitle'),
+          action: '<button type="button" data-new class="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' +
+            icon('plus', { size: 18 }) + esc(t('auctionsAdmin.new')) + '</button>',
+        }) +
+        (rows.length ? table : empty) +
+        (modalOpen ? formModal() : '') +
+        '</div>';
+    };
+
+    function formModal() {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AU.get();
+
+      const field = (id, label, value, type) =>
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="' + id + '">' + esc(label) + '</label>' +
+        '<input id="' + id + '" type="' + (type || 'text') + '" value="' + esc(value) + '" class="' + CONTROL + '"/></div>';
+
+      const area = (id, label, value, rows, hint) =>
+        '<div class="sm:col-span-2"><label class="mb-1.5 block text-sm font-medium text-heading" for="' + id + '">' + esc(label) + '</label>' +
+        '<textarea id="' + id + '" rows="' + rows + '" class="' + AREA + '">' + esc(value) + '</textarea>' +
+        (hint ? '<p class="mt-1 text-xs text-muted">' + esc(hint) + '</p>' : '') + '</div>';
+
+      const select = (id, label, value, options) =>
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="' + id + '">' + esc(label) + '</label>' +
+        '<select id="' + id + '" class="' + CONTROL + '">' +
+        options.map((o) => '<option value="' + esc(o.value) + '"' + (String(o.value) === String(value) ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') +
+        '</select></div>';
+
+      const body =
+        '<div class="grid gap-4 sm:grid-cols-2">' +
+        '<div class="sm:col-span-2">' + field('f-title', t('auctionsAdmin.form.title'), form.title) + '</div>' +
+        area('f-description', t('auctionsAdmin.form.description'), form.description, 3) +
+        field('f-opensAt', t('auctionsAdmin.form.opensAt'), form.opensAt, 'datetime-local') +
+        field('f-closesAt', t('auctionsAdmin.form.closesAt'), form.closesAt, 'datetime-local') +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="f-commission">' + esc(t('auctionsAdmin.form.commission')) + '</label>' +
+        '<input id="f-commission" type="number" min="0" max="30" step="0.5" value="' + esc(form.commissionPercent) + '" class="' + CONTROL + '"/></div>' +
+        select('f-status', t('auctionsAdmin.form.status'), form.status, STATUSES.map((s) => ({ value: s, label: t('status.auction.' + s) }))) +
+        select('f-auctioneer', t('auctionsAdmin.form.auctioneer'), form.auctioneerId, st.auctioneers.map((a) => ({ value: a.id, label: a.name }))) +
+        field('f-location', t('auctionsAdmin.form.location'), form.location) +
+        '<div class="sm:col-span-2"><p class="mb-1.5 text-sm font-medium text-heading">' + esc(t('auctionsAdmin.form.categories')) + '</p>' +
+        '<div class="flex flex-wrap gap-2">' +
+        st.categories.map(function (c) {
+          const active = form.categoryIds.indexOf(c.id) !== -1;
+          return '<button type="button" data-category="' + c.id + '" class="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition ' +
+            (active
+              ? 'border-brand-500 bg-brand-50 text-brand-600 dark:bg-brand-500/15 dark:text-brand-400'
+              : 'border-themed text-body hover:text-heading') + '">' +
+            icon(c.icon, { size: 13 }) + esc(c.name) + '</button>';
+        }).join('') + '</div></div>' +
+        area('f-notice', t('auctionsAdmin.form.notice'), form.notice, 4, t('auctionsAdmin.form.noticeHint')) +
+        area('f-paymentTerms', t('auctionsAdmin.form.paymentTerms'), form.paymentTerms, 3, t('auctionsAdmin.form.paymentTermsHint')) +
+        '</div>';
+
+      const footer =
+        '<button type="button" data-modal-close="auction-modal" class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+        esc(t('common.cancel')) + '</button>' +
+        '<button type="button" data-save class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">' +
+        esc(t('common.save')) + '</button>';
+
+      return UI.modal('auction-modal', {
+        title: form.id ? t('auctionsAdmin.edit') : t('auctionsAdmin.create'),
+        size: 'xl',
+        body: body,
+        footer: footer,
+      });
+    }
+
+    // O layout.js só existe depois deste script, então o registro do "fechou o
+    // modal" é feito no primeiro render, não no topo do arquivo.
+    let modalHookRegistered = false;
+    function registerModalHook() {
+      if (modalHookRegistered) return;
+      modalHookRegistered = true;
+      UI.onModalClose('auction-modal', function () {
+        modalOpen = false;
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      const st = AU.get();
+
+      if (e.target.closest('[data-new]')) {
+        form = toForm(null, (st.auctioneers[0] || {}).id || 1);
+        modalOpen = true;
+        UI.rerender();
+        return;
+      }
+
+      const edit = e.target.closest('[data-edit]');
+      if (edit) {
+        const auction = Query.auctionById(st.auctions, Number(edit.getAttribute('data-edit')));
+        form = toForm(auction);
+        modalOpen = true;
+        UI.rerender();
+        return;
+      }
+
+      const remove = e.target.closest('[data-remove]');
+      if (remove) {
+        const auction = Query.auctionById(st.auctions, Number(remove.getAttribute('data-remove')));
+        if (!auction) return;
+        if (!window.confirm(t('auctionsAdmin.confirmRemove', { title: auction.title }))) return;
+        AU.removeAuction(auction.id);
+        UI.notify(t('auctionsAdmin.removed'), 'warning');
+        return;
+      }
+
+      const cat = e.target.closest('[data-category]');
+      if (cat && form) {
+        const id = Number(cat.getAttribute('data-category'));
+        form.categoryIds = form.categoryIds.indexOf(id) !== -1
+          ? form.categoryIds.filter((x) => x !== id)
+          : form.categoryIds.concat([id]);
+        UI.rerender();
+        return;
+      }
+
+      if (e.target.closest('[data-save]') && form) {
+        AU.saveAuction({
+          id: form.id || undefined,
+          title: form.title || t('auctionsAdmin.new'),
+          description: form.description,
+          notice: form.notice.split('\n').map((l) => l.trim()).filter(Boolean),
+          paymentTerms: form.paymentTerms.split('\n').map((l) => l.trim()).filter(Boolean),
+          opensAt: Format.fromInputDateTime(form.opensAt),
+          closesAt: Format.fromInputDateTime(form.closesAt),
+          commissionPercent: Number(form.commissionPercent) || 0,
+          auctioneerId: Number(form.auctioneerId),
+          status: form.status,
+          location: form.location,
+          categoryIds: form.categoryIds,
+        });
+        modalOpen = false;
+        UI.notifySuccess(t('auctionsAdmin.saved'));
+      }
+    });
+
+    function bindField(e) {
+      if (!form) return;
+      const map = {
+        'f-title': 'title',
+        'f-description': 'description',
+        'f-opensAt': 'opensAt',
+        'f-closesAt': 'closesAt',
+        'f-commission': 'commissionPercent',
+        'f-status': 'status',
+        'f-auctioneer': 'auctioneerId',
+        'f-location': 'location',
+        'f-notice': 'notice',
+        'f-paymentTerms': 'paymentTerms',
+      };
+      const key = map[e.target.id];
+      if (key) form[key] = e.target.value;
+    }
+
+    document.addEventListener('input', bindField);
+    document.addEventListener('change', bindField);
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Martelo — Leilões</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/au.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</head>
+<body data-shell="app">
+  <div id="page"></div>
+
+  <script>
+    // Lote (área do leiloeiro): abas Dados, Fotos, Preço e Lances.
+    // Cancelar um lance recalcula preço, "ganhando" e o arremate na hora.
+    const STATUSES = ['aberto', 'arrematado', 'sem-lance', 'retirado'];
+    const CONTROL = 'h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring';
+    const AREA = 'w-full rounded-lg border border-themed bg-transparent p-3 text-sm leading-relaxed text-body outline-none focus:border-brand-300 focus-ring';
+
+    let tab = 0;
+    let draft = null;
+    let draftId = null;
+    let newSeed = '';
+
+    function loadDraft(lot) {
+      draftId = lot.id;
+      draft = {
+        title: lot.title,
+        description: lot.description,
+        report: lot.report,
+        categoryId: lot.categoryId,
+        auctionId: lot.auctionId,
+        status: lot.status,
+        closesAt: Format.toInputDateTime(lot.closesAt),
+        seeds: lot.seeds.slice(),
+        startPrice: lot.startPrice,
+        increment: lot.increment,
+        hasReserve: lot.reservePrice !== null,
+        reservePrice: lot.reservePrice != null ? lot.reservePrice : 0,
+      };
+    }
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AU.get();
+      const lot = Query.lotById(st.lots, Number(UI.param('id')));
+
+      if (!lot) {
+        UI.setTitle(t('notFound.title'));
+        document.getElementById('page').innerHTML =
+          '<div class="flex min-h-[60vh] w-full flex-col items-center justify-center px-4 py-16 text-center">' +
+          '<span class="flex h-20 w-20 items-center justify-center rounded-3xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon('gavel', { size: 36 }) + '</span>' +
+          '<p class="mt-6 text-title-md font-bold text-heading">404</p>' +
+          '<h1 class="mt-1 text-xl font-semibold text-heading">' + esc(t('notFound.title')) + '</h1>' +
+          '<p class="mt-3 max-w-md text-sm text-muted">' + esc(t('notFound.text')) + '</p>' +
+          '<a href="app-lotes.html" class="mt-7 inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' +
+          esc(t('lotEditor.backToList')) + '</a></div>';
+        return;
+      }
+
+      if (draftId !== lot.id) loadDraft(lot);
+      UI.setTitle(lot.title);
+
+      const auction = Query.auctionById(st.auctions, lot.auctionId);
+      const price = Query.currentPrice(lot, st.bids);
+      const commission = auction ? Query.commissionOf(price, auction.commissionPercent) : 0;
+
+      const panels = [dataTab(st), photosTab(), priceTab(lot, auction, price, commission), bidsTab(lot)];
+
+      document.getElementById('page').innerHTML =
+        '<div>' +
+        UI.pageHeader({
+          title: draft.title || lot.title,
+          subtitle: auction ? auction.title : '',
+          crumbs: [
+            { label: t('appNav.lots'), href: 'app-lotes.html' },
+            { label: t('lotEditor.title', { number: lot.number }) },
+          ],
+          action:
+            '<div class="flex items-center gap-2">' +
+            '<a href="app-lotes.html" class="inline-flex h-11 items-center gap-2 rounded-lg border border-themed px-4 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+            icon('chevron-left', { size: 16 }) + esc(t('lotEditor.backToList')) + '</a>' +
+            '<button type="button" data-save class="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' +
+            icon('check', { size: 16 }) + esc(t('common.save')) + '</button></div>',
+        }) +
+        '<div class="mb-5 flex flex-wrap items-center gap-3">' + UI.lotStatusPill(lot.status) +
+        '<a href="lote.html?slug=' + encodeURIComponent(lot.slug) + '" class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-500 hover:text-brand-600">' +
+        icon('external-link', { size: 13 }) + esc(t('appNav.viewSite')) + '</a></div>' +
+        '<div class="surface-card rounded-2xl border p-5">' +
+        UI.tabs(
+          [
+            { label: t('lotEditor.tabs.data'), icon: 'file-text' },
+            { label: t('lotEditor.tabs.photos'), icon: 'image' },
+            { label: t('lotEditor.tabs.price'), icon: 'dollar' },
+            { label: t('lotEditor.tabs.bids'), icon: 'gavel' },
+          ],
+          tab
+        ) +
+        '<div class="pt-5 text-sm text-body" role="tabpanel">' + panels[tab] + '</div>' +
+        '</div></div>';
+    };
+
+    function dataTab(st) {
+      const t = UI.t, esc = UI.esc;
+      const select = (id, label, value, options) =>
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="' + id + '">' + esc(label) + '</label>' +
+        '<select id="' + id + '" class="' + CONTROL + '">' +
+        options.map((o) => '<option value="' + esc(o.value) + '"' + (String(o.value) === String(value) ? ' selected' : '') + '>' + esc(o.label) + '</option>').join('') +
+        '</select></div>';
+
+      return '<div class="grid gap-4 sm:grid-cols-2">' +
+        '<div class="sm:col-span-2"><label class="mb-1.5 block text-sm font-medium text-heading" for="d-title">' + esc(t('lotEditor.data.title')) + '</label>' +
+        '<input id="d-title" value="' + esc(draft.title) + '" class="' + CONTROL + '"/></div>' +
+        '<div class="sm:col-span-2"><label class="mb-1.5 block text-sm font-medium text-heading" for="d-description">' + esc(t('lotEditor.data.description')) + '</label>' +
+        '<textarea id="d-description" rows="4" class="' + AREA + '">' + esc(draft.description) + '</textarea></div>' +
+        '<div class="sm:col-span-2"><label class="mb-1.5 block text-sm font-medium text-heading" for="d-report">' + esc(t('lotEditor.data.report')) + '</label>' +
+        '<textarea id="d-report" rows="4" class="' + AREA + '">' + esc(draft.report) + '</textarea></div>' +
+        select('d-category', t('lotEditor.data.category'), draft.categoryId, st.categories.map((c) => ({ value: c.id, label: c.name }))) +
+        select('d-auction', t('lotEditor.data.auction'), draft.auctionId, st.auctions.map((a) => ({ value: a.id, label: a.title }))) +
+        select('d-status', t('lotEditor.data.status'), draft.status, STATUSES.map((s) => ({ value: s, label: t('status.lot.' + UI.LOT_KEY[s]) }))) +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="d-closesAt">' + esc(t('lotEditor.data.closesAt')) + '</label>' +
+        '<input id="d-closesAt" type="datetime-local" value="' + esc(draft.closesAt) + '" class="' + CONTROL + '"/></div>' +
+        '</div>';
+    }
+
+    function photosTab() {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const head =
+        '<div class="flex flex-wrap items-end justify-between gap-3"><div class="min-w-0">' +
+        '<h3 class="text-sm font-medium text-heading">' + esc(t('lotEditor.photos.title')) + '</h3>' +
+        '<p class="mt-0.5 text-xs text-muted">' + esc(t('lotEditor.photos.hint')) + '</p></div>' +
+        '<div class="flex items-end gap-2"><div>' +
+        '<label class="mb-1.5 block text-xs font-medium text-heading" for="p-seed">' + esc(t('lotEditor.photos.seed')) + '</label>' +
+        '<input id="p-seed" value="' + esc(newSeed) + '" placeholder="lote-foto-nova" class="h-10 w-44 rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring"/></div>' +
+        '<button type="button" data-add-seed class="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white transition hover:bg-brand-600">' +
+        icon('upload', { size: 16 }) + esc(t('lotEditor.photos.add')) + '</button></div></div>';
+
+      const grid = draft.seeds.length
+        ? '<div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">' +
+          draft.seeds.map(function (seed, i) {
+            return '<figure class="surface-card overflow-hidden rounded-xl border">' +
+              '<img src="' + esc(Data.auImage(seed, 480, 320)) + '" alt="' + esc(seed) + '" loading="lazy" class="aspect-[3/2] w-full object-cover"/>' +
+              '<figcaption class="flex items-center justify-between gap-2 p-3">' +
+              '<span class="min-w-0 truncate text-xs text-muted">' + esc(seed) + '</span>' +
+              '<span class="flex shrink-0 items-center gap-1">' +
+              (i === 0
+                ? '<span class="rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">' + esc(t('lotEditor.photos.cover')) + '</span>'
+                : '') +
+              '<button type="button" data-remove-seed="' + i + '" title="' + esc(t('lotEditor.photos.remove')) + '" aria-label="' + esc(t('lotEditor.photos.remove')) +
+              '" class="rounded-lg border border-themed p-1.5 text-muted transition hover:border-error-300 hover:text-error-500">' + icon('trash', { size: 14 }) + '</button>' +
+              '</span></figcaption></figure>';
+          }).join('') + '</div>'
+        : UI.emptyState({ icon: 'image', title: t('lotEditor.photos.empty'), description: t('lotEditor.photos.emptyDesc') });
+
+      return '<div>' + head + grid + '</div>';
+    }
+
+    function priceTab(lot, auction, price, commission) {
+      const t = UI.t, esc = UI.esc;
+      const st = AU.get();
+
+      const left =
+        '<div class="space-y-4">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="pr-start">' + esc(t('lotEditor.price.start')) + '</label>' +
+        '<input id="pr-start" type="number" min="0" step="100" value="' + esc(draft.startPrice) + '" class="' + CONTROL + '"/></div>' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="pr-increment">' + esc(t('lotEditor.price.increment')) + '</label>' +
+        '<input id="pr-increment" type="number" min="1" step="50" value="' + esc(draft.increment) + '" class="' + CONTROL + '"/></div>' +
+        '<div class="rounded-xl border border-dashed border-themed p-4">' +
+        '<div class="flex items-start justify-between gap-3"><div class="min-w-0">' +
+        '<p class="text-sm font-medium text-heading">' + esc(t('lotEditor.price.reserveOn')) + '</p>' +
+        '<p class="mt-0.5 text-xs text-muted">' + esc(t('lotEditor.price.reserveHint')) + '</p></div>' +
+        UI.switchToggle(draft.hasReserve, 'data-toggle-reserve', 'sm') + '</div>' +
+        (draft.hasReserve
+          ? '<div class="mt-3"><label class="mb-1.5 block text-xs font-medium text-heading" for="pr-reserve">' + esc(t('lotEditor.price.reserve')) + '</label>' +
+            '<input id="pr-reserve" type="number" min="0" step="100" value="' + esc(draft.reservePrice) + '" class="' + CONTROL + '"/></div>'
+          : '') +
+        '</div></div>';
+
+      const row = (label, value, strong) =>
+        '<div class="flex items-center justify-between gap-3 border-t border-themed pt-3">' +
+        '<dt class="text-muted">' + esc(label) + '</dt>' +
+        '<dd class="' + (strong ? 'font-semibold text-heading' : 'font-medium text-body') + '">' + esc(value) + '</dd></div>';
+
+      const right =
+        '<div class="surface-card rounded-xl border p-5">' +
+        '<p class="text-xs text-muted">' + esc(t('lotEditor.price.current')) + '</p>' +
+        '<p class="mt-1 text-2xl font-bold text-heading">' + esc(UI.fmtCurrency(price)) + '</p>' +
+        '<p class="mt-1 text-xs text-muted">' + esc(t('lotEditor.price.currentHint')) + '</p>' +
+        '<dl class="mt-5 space-y-3 text-sm">' +
+        row(t('common.bidsCount', { count: Query.bidCount(st.bids, lot.id) }), UI.fmtCurrency(lot.startPrice)) +
+        row(t('lotEditor.price.commission'), (auction ? auction.commissionPercent : 0) + '% · ' + UI.fmtCurrency(commission)) +
+        row(t('lotEditor.price.estimate'), UI.fmtCurrency(price + commission), true) +
+        '</dl></div>';
+
+      return '<div class="grid gap-5 lg:grid-cols-2">' + left + right + '</div>';
+    }
+
+    function bidsTab(lot) {
+      const t = UI.t, esc = UI.esc;
+      const st = AU.get();
+      return '<div>' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<h3 class="text-sm font-medium text-heading">' + esc(t('lotEditor.bids.title')) + '</h3>' +
+        '<span class="text-xs text-muted">' + esc(t('common.bidsCount', { count: Query.bidCount(st.bids, lot.id) })) + '</span></div>' +
+        '<div class="mt-2">' + UI.bidHistory(lot.id, { mask: false, withCanceled: true, cancelable: true }) + '</div></div>';
+    }
+
+    // ---- Interação ----------------------------------------------------------
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      const st = AU.get();
+      const lot = Query.lotById(st.lots, Number(UI.param('id')));
+
+      const tabBtn = e.target.closest('[data-tab]');
+      if (tabBtn) { tab = Number(tabBtn.getAttribute('data-tab')); UI.rerender(); return; }
+
+      if (e.target.closest('[data-toggle-reserve]')) { draft.hasReserve = !draft.hasReserve; UI.rerender(); return; }
+
+      if (e.target.closest('[data-add-seed]')) {
+        const seed = newSeed.trim();
+        if (!seed) return;
+        draft.seeds = draft.seeds.concat([seed]);
+        newSeed = '';
+        UI.rerender();
+        return;
+      }
+
+      const rm = e.target.closest('[data-remove-seed]');
+      if (rm) {
+        const idx = Number(rm.getAttribute('data-remove-seed'));
+        draft.seeds = draft.seeds.filter((_, i) => i !== idx);
+        UI.rerender();
+        return;
+      }
+
+      const cancel = e.target.closest('[data-cancel-bid]');
+      if (cancel) {
+        const bid = st.bids.find((b) => b.id === Number(cancel.getAttribute('data-cancel-bid')));
+        if (!bid) return;
+        if (!window.confirm(t('lotEditor.bids.confirmCancel', { value: UI.fmtCurrency(bid.amount) }))) return;
+        AU.cancelBid(bid.id);
+        UI.notify(t('lotEditor.bids.canceled'), 'warning');
+        return;
+      }
+
+      if (e.target.closest('[data-save]') && lot) {
+        AU.saveLot({
+          id: lot.id,
+          title: draft.title,
+          description: draft.description,
+          report: draft.report,
+          categoryId: Number(draft.categoryId),
+          auctionId: Number(draft.auctionId),
+          status: draft.status,
+          closesAt: Format.fromInputDateTime(draft.closesAt),
+          seeds: draft.seeds,
+          startPrice: Number(draft.startPrice) || 0,
+          increment: Number(draft.increment) || 1,
+          reservePrice: draft.hasReserve ? Number(draft.reservePrice) || 0 : null,
+        });
+        UI.notifySuccess(t('lotEditor.saved'));
+      }
+    });
+
+    function bindField(e) {
+      if (!draft) return;
+      const map = {
+        'd-title': 'title',
+        'd-description': 'description',
+        'd-report': 'report',
+        'd-category': 'categoryId',
+        'd-auction': 'auctionId',
+        'd-status': 'status',
+        'd-closesAt': 'closesAt',
+        'pr-start': 'startPrice',
+        'pr-increment': 'increment',
+        'pr-reserve': 'reservePrice',
+      };
+      if (e.target.id === 'p-seed') { newSeed = e.target.value; return; }
+      const key = map[e.target.id];
+      if (key) draft[key] = e.target.value;
+    }
+
+    document.addEventListener('input', bindField);
+    document.addEventListener('change', bindField);
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

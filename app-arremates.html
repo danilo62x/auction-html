@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Martelo — Leilões</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/au.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</head>
+<body data-shell="app">
+  <div id="page"></div>
+
+  <script>
+    // Arremates: lotes vendidos com comprador, valor, comissão calculada
+    // (amount * commissionPercent / 100), total e situação do pagamento.
+    const PAYMENTS = ['pendente', 'pago', 'atrasado'];
+
+    let search = '';
+    let payment = '';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AU.get();
+      UI.setTitle(t('awards.title'));
+
+      const all = Query.awardRows(st.awards, st.lots, st.auctions, st.bidders);
+      const q = search.trim().toLowerCase();
+      const rows = all.filter(function (row) {
+        if (payment && row.award.payment !== payment) return false;
+        if (!q) return true;
+        return row.lot.title.toLowerCase().indexOf(q) !== -1 ||
+          (row.bidder ? row.bidder.name.toLowerCase().indexOf(q) !== -1 : false);
+      });
+
+      const revenue = all.reduce((sum, r) => sum + r.award.amount, 0);
+      const commission = all.reduce((sum, r) => sum + r.award.commission, 0);
+      const pending = all.filter((r) => r.award.payment !== 'pago').reduce((sum, r) => sum + r.total, 0);
+
+      const kpis =
+        '<div class="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">' +
+        UI.kpiCard({ title: t('awards.kpi.sold'), value: UI.fmtNumber(all.length), icon: 'award', accent: 'brand' }) +
+        UI.kpiCard({ title: t('awards.kpi.revenue'), value: UI.fmtCurrencyCompact(revenue), icon: 'dollar', accent: 'success' }) +
+        UI.kpiCard({ title: t('awards.kpi.commission'), value: UI.fmtCurrencyCompact(commission), icon: 'percent', accent: 'info' }) +
+        UI.kpiCard({ title: t('awards.kpi.pending'), value: UI.fmtCurrencyCompact(pending), icon: 'wallet', accent: 'warning' }) +
+        '</div>';
+
+      const filters = UI.filterBar({
+        searchId: 'award-search',
+        search: search,
+        searchPlaceholder: t('common.search'),
+        controls: UI.filterSelect({
+          id: 'f-payment',
+          label: t('awards.filterPayment'),
+          value: payment,
+          options: [{ value: '', label: t('common.all') }].concat(PAYMENTS.map((p) => ({ value: p, label: t('status.payment.' + p) }))),
+        }),
+      });
+
+      const th = (label, right) => '<th class="px-5 py-3 ' + (right ? 'text-right ' : '') + 'font-medium">' + esc(label) + '</th>';
+
+      const actionBtn = (lotId, status, label, iconName, hoverClass) =>
+        '<button type="button" data-payment="' + status + '" data-lot="' + lotId + '" title="' + esc(label) + '" aria-label="' + esc(label) +
+        '" class="rounded-lg border border-themed p-2 text-muted transition ' + hoverClass + '">' + icon(iconName, { size: 15 }) + '</button>';
+
+      const table =
+        '<div class="surface-card overflow-hidden rounded-2xl border"><div class="overflow-x-auto">' +
+        '<table class="w-full min-w-[58rem] text-left text-sm"><thead>' +
+        '<tr class="border-b border-themed text-xs uppercase tracking-wider text-muted">' +
+        th(t('awards.columns.lot')) + th(t('awards.columns.buyer')) + th(t('awards.columns.amount'), true) +
+        th(t('awards.columns.commission'), true) + th(t('awards.columns.total'), true) + th(t('awards.columns.date')) +
+        th(t('awards.columns.payment')) + th(t('common.actions'), true) + '</tr></thead><tbody>' +
+        rows.map(function (row) {
+          return '<tr class="border-b border-themed last:border-0">' +
+            '<td class="max-w-[20rem] px-5 py-3">' +
+            '<a href="app-lote.html?id=' + row.lot.id + '" class="block truncate font-medium text-heading hover:text-brand-600 dark:hover:text-brand-400">' + esc(row.lot.title) + '</a>' +
+            '<span class="block truncate text-xs text-muted">' + esc(row.auction.title) + '</span></td>' +
+            '<td class="px-5 py-3"><div class="flex items-center gap-2">' +
+            UI.avatar(row.bidder && row.bidder.avatar, row.bidder && row.bidder.name, 'xs') +
+            '<span class="min-w-0 max-w-[11rem] truncate text-body">' + esc(row.bidder ? row.bidder.name : '—') + '</span></div></td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-right text-body">' + esc(UI.fmtCurrency(row.award.amount)) + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-right text-muted">' + esc(UI.fmtCurrency(row.award.commission)) + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-right font-semibold text-heading">' + esc(UI.fmtCurrency(row.total)) + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-muted">' + esc(UI.fmtDate(row.award.at)) +
+            (row.award.paidAt ? '<span class="block text-xs">' + esc(t('awards.paidAt', { date: UI.fmtDate(row.award.paidAt) })) + '</span>' : '') +
+            '</td>' +
+            '<td class="px-5 py-3">' + UI.paymentPill(row.award.payment) + '</td>' +
+            '<td class="px-5 py-3"><div class="flex items-center justify-end gap-1">' +
+            (row.award.payment !== 'pago' ? actionBtn(row.lot.id, 'pago', t('awards.markPaid'), 'check-circle', 'hover:text-success-600') : '') +
+            (row.award.payment !== 'atrasado' ? actionBtn(row.lot.id, 'atrasado', t('awards.markLate'), 'alert-triangle', 'hover:text-error-500') : '') +
+            (row.award.payment !== 'pendente' ? actionBtn(row.lot.id, 'pendente', t('awards.markPending'), 'clock', 'hover:text-warning-600') : '') +
+            '</div></td></tr>';
+        }).join('') +
+        '</tbody></table></div></div>';
+
+      const empty =
+        '<div class="surface-card rounded-2xl border">' +
+        UI.emptyState({
+          icon: 'award',
+          title: t('awards.empty'),
+          description: t('awards.emptyDesc'),
+          action: '<button type="button" data-clear class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">' + esc(t('common.clearFilters')) + '</button>',
+        }) + '</div>';
+
+      document.getElementById('page').innerHTML =
+        '<div>' +
+        UI.pageHeader({ title: t('awards.title'), subtitle: t('awards.subtitle') }) +
+        kpis + filters + (rows.length ? table : empty) + '</div>';
+    };
+
+    document.addEventListener('click', function (e) {
+      const btn = e.target.closest('[data-payment]');
+      if (btn) {
+        AU.setPayment(Number(btn.getAttribute('data-lot')), btn.getAttribute('data-payment'));
+        UI.notifySuccess(UI.t('awards.updated'));
+        return;
+      }
+      if (e.target.closest('[data-clear]')) { search = ''; payment = ''; UI.rerender(); }
+    });
+
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'award-search') { search = e.target.value; UI.rerender(); }
+    });
+
+    document.addEventListener('change', function (e) {
+      if (e.target.id === 'f-payment') { payment = e.target.value; UI.rerender(); }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

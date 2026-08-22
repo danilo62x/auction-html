@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Martelo — Leilões</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/au.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</head>
+<body data-shell="public">
+  <div id="page"></div>
+
+  <script>
+    // Lote: galeria, descrição, laudo, caixa de lance com incremento mínimo e
+    // cronômetro, histórico e lotes parecidos. Rota /lote/:slug -> ?slug=
+
+    let galleryIndex = 0;
+    // Estado da caixa de lance. `amount` acompanha o mínimo: quando alguém cobre
+    // o lance, o mínimo sobe e o campo sobe junto (o useEffect do React).
+    let amount = null;
+    let lastMinimum = null;
+    let autoOn = false;
+    let maxAmount = '';
+    let bidError = '';
+
+    const CONTROL = 'h-12 w-full rounded-lg border border-themed bg-transparent px-3 text-base font-semibold text-heading outline-none focus:border-brand-300 focus-ring';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AU.get();
+      const lot = Query.lotBySlug(st.lots, UI.param('slug'));
+
+      if (!lot) {
+        UI.setTitle(t('notFound.title'));
+        document.getElementById('page').innerHTML = notFoundBlock();
+        return;
+      }
+      UI.setTitle(lot.title);
+
+      const auction = Query.auctionById(st.auctions, lot.auctionId);
+      const category = Query.categoryById(st.categories, lot.categoryId);
+      const count = Query.bidCount(st.bids, lot.id);
+      const similar = Query.similarLots(st.lots, lot, 4);
+
+      const meta = [
+        icon('eye', { size: 14 }) + esc(t('common.viewsCount', { count: lot.views })),
+        icon('bookmark', { size: 14 }) + esc(t('common.watchersCount', { count: lot.watchers })),
+        icon('users', { size: 14 }) + esc(t('common.biddersCount', { count: Query.bidderCount(st.bids, lot.id) })),
+        icon('clock', { size: 14 }) + esc(UI.fmtDateTime(lot.closesAt)),
+      ].map((inner) => '<span class="inline-flex items-center gap-1.5">' + inner + '</span>').join('');
+
+      const panel = (iconName, title, text, cls) =>
+        '<section class="surface-card ' + cls + ' rounded-2xl border p-5">' +
+        '<h2 class="flex items-center gap-2 text-base font-semibold text-heading">' + icon(iconName, { size: 16 }) + esc(title) + '</h2>' +
+        '<p class="mt-3 text-sm leading-relaxed text-body">' + esc(text) + '</p></section>';
+
+      const main =
+        '<div class="min-w-0">' +
+        '<div class="flex flex-wrap items-center gap-3">' + UI.lotStatusPill(lot.status) +
+        (category
+          ? '<a href="leiloes.html?categoria=' + encodeURIComponent(category.slug) + '" class="inline-flex items-center gap-1.5 rounded-full border border-themed px-3 py-1 text-xs font-medium text-body transition hover:border-brand-300 hover:text-brand-600">' +
+            icon(category.icon, { size: 12 }) + esc(category.name) + '</a>'
+          : '') +
+        '<span class="text-xs text-muted">' + esc(t('lot.number', { number: lot.number })) + '</span></div>' +
+        '<h1 class="mt-3 text-2xl font-bold text-heading sm:text-title-sm">' + esc(lot.title) + '</h1>' +
+        '<div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted">' + meta + '</div>' +
+        '<div class="mt-6">' + UI.lotGallery(lot.seeds, lot.title, galleryIndex) + '</div>' +
+        panel('file-text', t('lot.description'), lot.description, 'mt-6') +
+        panel('shield-check', t('lot.report'), lot.report, 'mt-5') +
+        '<section class="surface-card mt-5 rounded-2xl border p-5">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+        '<h2 class="flex items-center gap-2 text-base font-semibold text-heading">' + icon('gavel', { size: 16 }) + esc(t('lot.history')) + '</h2>' +
+        '<span class="text-xs text-muted">' + esc(t('common.bidsCount', { count: count })) + '</span></div>' +
+        '<div class="mt-2">' + UI.bidHistory(lot.id) + '</div></section>' +
+        '</div>';
+
+      const aside =
+        '<div class="min-w-0 lg:sticky lg:top-24 lg:self-start">' + bidBox(lot, auction) +
+        (auction
+          ? '<div class="surface-card mt-5 rounded-2xl border p-5">' +
+            '<p class="text-xs text-muted">' + esc(t('common.auction')) + '</p>' +
+            '<a href="leilao.html?slug=' + encodeURIComponent(auction.slug) + '" class="mt-1 block font-semibold text-heading transition hover:text-brand-600 dark:hover:text-brand-400">' +
+            esc(auction.title) + '</a>' +
+            '<p class="mt-2 inline-flex items-center gap-1.5 text-xs text-muted">' + icon('map-pin', { size: 13 }) + esc(auction.location) + '</p>' +
+            '<p class="mt-1 inline-flex items-center gap-1.5 text-xs text-muted">' + icon('eye', { size: 13 }) + esc(UI.fmtNumber(lot.views)) + '</p></div>'
+          : '') +
+        '</div>';
+
+      const similarSection = similar.length
+        ? '<section class="mt-12"><h2 class="text-xl font-bold text-heading">' + esc(t('lot.similar')) + '</h2>' +
+          '<div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">' +
+          similar.map((l) => UI.lotCard(l, { showAuction: true })).join('') + '</div></section>'
+        : '';
+
+      document.getElementById('page').innerHTML =
+        '<div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">' +
+        UI.breadcrumb([
+          { label: t('nav.home'), href: 'index.html' },
+          { label: auction ? auction.title : t('nav.auctions'), href: 'leilao.html?slug=' + encodeURIComponent(auction ? auction.slug : '') },
+          { label: t('lot.number', { number: lot.number }) },
+        ]) +
+        '<div class="mt-6 grid gap-8 lg:grid-cols-[1fr_380px]">' + main + aside + '</div>' +
+        similarSection + '</div>';
+    };
+
+    /**
+     * Caixa de lance — o coração do vertical.
+     * Preço atual derivado do maior lance válido, mínimo = atual + incremento,
+     * cronômetro do relógio único, lance automático com teto e comissão.
+     */
+    function bidBox(lot, auction) {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AU.get();
+      const price = Query.currentPrice(lot, st.bids);
+      const minimum = Query.minimumBid(lot, st.bids);
+      const count = Query.bidCount(st.bids, lot.id);
+      const leading = Query.topBid(st.bids, lot.id);
+      const winning = leading && leading.bidderId === AU.VISITOR_BIDDER_ID;
+      const iBid = st.bids.some((b) => b.lotId === lot.id && b.bidderId === AU.VISITOR_BIDDER_ID && !b.canceled);
+      const myAuto = AU.autoBidOf(lot.id, AU.VISITOR_BIDDER_ID);
+      const award = Query.awardOfLot(st.awards, lot.id);
+      const winner = award ? Query.bidderById(st.bidders, award.bidderId) : null;
+
+      const left = Query.timeLeft(lot.closesAt, Ticker.now());
+      const live = lot.status === 'aberto' && auction && auction.status === 'aberto' && !left.expired;
+      const scheduled = auction && auction.status === 'agendado';
+
+      // O campo acompanha o mínimo — se ele mudou desde o último render, reseta.
+      if (lastMinimum !== minimum) {
+        amount = String(minimum);
+        lastMinimum = minimum;
+      }
+      if (amount == null) amount = String(minimum);
+
+      const head =
+        '<div class="flex flex-wrap items-end justify-between gap-3"><div class="min-w-0">' +
+        '<p class="text-xs text-muted">' + esc(count ? t('lot.currentPrice') : t('lot.startPrice')) + '</p>' +
+        '<p class="truncate text-3xl font-bold text-heading">' + esc(UI.fmtCurrency(price)) + '</p>' +
+        '<p class="mt-1 text-xs text-muted">' + esc(count ? t('common.bidsCount', { count: count }) : t('lot.noBidsYet')) + '</p></div>' +
+        '<div class="text-right">' +
+        (live
+          ? '<p class="text-xs text-muted">' + esc(t('countdown.endsIn')) + '</p>' + UI.countdown(lot.closesAt, { size: 'lg' })
+          : scheduled
+            ? '<p class="text-xs text-muted">' + esc(t('countdown.opensIn')) + '</p>' + UI.countdown(auction.opensAt, { size: 'lg', mode: 'opens' })
+            : '<p class="text-sm font-medium text-muted">' + esc(t('countdown.ended')) + '</p>') +
+        '</div></div>' +
+        (live && left.urgent
+          ? '<p class="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-error-50 px-3 py-1.5 text-xs font-medium text-error-600 dark:bg-error-500/15 dark:text-error-500">' +
+            icon('timer', { size: 14 }) + esc(t('countdown.finalSeconds')) + '</p>'
+          : '') +
+        (iBid && live
+          ? '<p class="mt-4 rounded-lg px-3 py-2 text-sm font-medium ' +
+            (winning
+              ? 'bg-success-50 text-success-700 dark:bg-success-500/15 dark:text-success-500'
+              : 'bg-warning-50 text-warning-700 dark:bg-warning-500/15 dark:text-warning-500') +
+            '">' + esc(winning ? t('bid.winning') : t('bid.outbid')) + '</p>'
+          : '');
+
+      let body;
+      if (live) {
+        const quick = [1, 2, 5].map(function (step) {
+          const value = minimum + lot.increment * (step - 1);
+          return '<button type="button" data-quick="' + value + '" class="rounded-full border border-themed px-3 py-1 text-xs font-medium text-body transition hover:border-brand-300 hover:text-brand-600">' +
+            esc(UI.fmtCurrency(value)) + '</button>';
+        }).join('');
+
+        // `novalidate`: a validação do lance é nossa — a mensagem precisa dizer
+        // o mínimo exato, em moeda, em vez do balão nativo do navegador.
+        body =
+          '<form id="bid-form" novalidate class="mt-5 space-y-4">' +
+          '<div class="grid grid-cols-2 gap-3 text-sm">' +
+          '<div class="min-w-0"><p class="text-xs text-muted">' + esc(t('lot.increment')) + '</p>' +
+          '<p class="truncate font-medium text-body">' + esc(UI.fmtCurrency(lot.increment)) + '</p></div>' +
+          '<div class="min-w-0 text-right"><p class="text-xs text-muted">' + esc(t('lot.minimumNext')) + '</p>' +
+          '<p class="truncate font-semibold text-brand-600 dark:text-brand-400">' + esc(UI.fmtCurrency(minimum)) + '</p></div></div>' +
+          '<div><label for="bid-amount" class="mb-1.5 block text-sm font-medium text-heading">' + esc(t('bid.yourBid')) + '</label>' +
+          '<input id="bid-amount" type="number" inputmode="numeric" min="' + minimum + '" step="' + lot.increment + '" value="' + esc(amount) + '" class="' + CONTROL + '"/>' +
+          '<p class="mt-1 text-xs text-muted">' + esc(t('bid.minimum', { value: UI.fmtCurrency(minimum) })) + '</p></div>' +
+          '<div class="flex flex-wrap items-center gap-2"><span class="text-xs text-muted">' + esc(t('bid.quickBid')) + '</span>' + quick + '</div>' +
+          (bidError
+            ? '<p class="flex items-start gap-2 rounded-lg bg-error-50 px-3 py-2 text-sm text-error-600 dark:bg-error-500/15 dark:text-error-500">' +
+              icon('alert-triangle', { size: 16, className: 'mt-0.5' }) + '<span>' + esc(bidError) + '</span></p>'
+            : '') +
+          '<button type="submit" class="focus-ring flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-brand-500 text-sm font-semibold text-white transition hover:bg-brand-600">' +
+          icon('gavel', { size: 18 }) + esc(t('bid.placeBid')) + '</button>' +
+          '<div class="rounded-xl border border-dashed border-themed p-4">' +
+          '<div class="flex items-start justify-between gap-3"><div class="min-w-0">' +
+          '<p class="text-sm font-medium text-heading">' + esc(t('bid.autoTitle')) + '</p>' +
+          '<p class="mt-0.5 text-xs text-muted">' + esc(t('bid.autoHint')) + '</p></div>' +
+          UI.switchToggle(autoOn, 'data-toggle-auto', 'sm') + '</div>' +
+          (autoOn
+            ? '<div class="mt-3"><label for="bid-max" class="mb-1.5 block text-xs font-medium text-heading">' + esc(t('bid.autoMax')) + '</label>' +
+              '<input id="bid-max" type="number" inputmode="numeric" min="' + minimum + '" step="' + lot.increment + '" value="' + esc(maxAmount) + '" placeholder="' + (minimum + lot.increment * 5) +
+              '" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring"/></div>'
+            : '') +
+          (myAuto
+            ? '<div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-brand-50 px-3 py-2 dark:bg-brand-500/10">' +
+              '<span class="inline-flex items-center gap-1.5 text-xs font-medium text-brand-600 dark:text-brand-400">' +
+              icon('zap', { size: 13 }) + esc(t('bid.autoActive', { value: UI.fmtCurrency(myAuto.maxAmount) })) + '</span>' +
+              '<button type="button" data-auto-off class="text-xs font-medium text-error-500 hover:text-error-600">' + esc(t('bid.autoCancel')) + '</button></div>'
+            : '') +
+          '</div></form>';
+      } else if (scheduled) {
+        body = '<div class="mt-5 space-y-3"><p class="rounded-lg bg-warning-50 px-3 py-2 text-sm text-warning-700 dark:bg-warning-500/15 dark:text-warning-500">' +
+          esc(t('lot.auctionScheduled', { date: UI.fmtDateTime(auction.opensAt) })) + '</p></div>';
+      } else if (lot.status === 'arrematado' && award) {
+        body = '<div class="mt-5 space-y-3"><div class="rounded-xl bg-success-50 p-4 dark:bg-success-500/10">' +
+          '<p class="inline-flex items-center gap-2 text-sm font-semibold text-success-700 dark:text-success-500">' +
+          icon('award', { size: 16 }) + esc(t('lot.sold', { value: UI.fmtCurrency(award.amount) })) + '</p>' +
+          '<p class="mt-1 text-xs text-muted">' + esc(t('lot.soldBy', { name: winner ? winner.name : '—' })) + '</p>' +
+          '<dl class="mt-3 space-y-1 text-xs">' +
+          '<div class="flex justify-between gap-3"><dt class="text-muted">' + esc(t('myBids.commission')) + '</dt>' +
+          '<dd class="font-medium text-body">' + esc(UI.fmtCurrency(award.commission)) + '</dd></div>' +
+          '<div class="flex justify-between gap-3"><dt class="text-muted">' + esc(t('myBids.totalDue')) + '</dt>' +
+          '<dd class="font-semibold text-heading">' + esc(UI.fmtCurrency(award.amount + award.commission)) + '</dd></div>' +
+          '</dl></div></div>';
+      } else if (lot.status === 'retirado') {
+        body = '<div class="mt-5 space-y-3"><p class="rounded-lg bg-gray-100 px-3 py-2 text-sm text-body dark:bg-gray-800">' + esc(t('lot.withdrawn')) + '</p></div>';
+      } else if (Query.reserveUnmet(lot, st.bids)) {
+        // Reserva não atingida: avisa sem nunca revelar o valor da reserva.
+        body = '<div class="mt-5 space-y-3"><div class="rounded-xl bg-warning-50 p-4 dark:bg-warning-500/10">' +
+          '<p class="inline-flex items-center gap-2 text-sm font-semibold text-warning-700 dark:text-warning-500">' +
+          icon('shield', { size: 16 }) + esc(t('lot.reserveNotMet')) + '</p>' +
+          '<p class="mt-1 text-xs text-muted">' + esc(t('lot.reserveNotMetDesc')) + '</p></div></div>';
+      } else {
+        body = '<div class="mt-5 space-y-3"><p class="rounded-lg bg-gray-100 px-3 py-2 text-sm text-body dark:bg-gray-800">' + esc(t('lot.noSale')) + '</p></div>';
+      }
+
+      const notes =
+        '<div class="mt-5 space-y-2 border-t border-themed pt-4 text-xs text-muted">' +
+        (lot.reservePrice !== null && live
+          ? '<p class="flex items-start gap-2">' + icon('shield', { size: 14, className: 'mt-0.5' }) +
+            '<span>' + esc(t('lot.reserve')) + ' ' + esc(t('lot.reserveHint')) + '</span></p>'
+          : '') +
+        (auction
+          ? '<p class="flex items-start gap-2">' + icon('percent', { size: 14, className: 'mt-0.5' }) +
+            '<span>' + esc(t('bid.commissionNote', { percent: auction.commissionPercent })) + '</span></p>'
+          : '') +
+        (live && auction
+          ? '<p class="flex items-start gap-2">' + icon('calculator', { size: 14, className: 'mt-0.5' }) +
+            '<span>' + esc(t('myBids.totalDue')) + ': <strong class="font-semibold text-body">' +
+            esc(UI.fmtCurrency(price + Query.commissionOf(price, auction.commissionPercent))) + '</strong></span></p>'
+          : '') +
+        '</div>';
+
+      return '<aside class="surface-card rounded-2xl border p-5 shadow-theme-md">' + head + body + notes +
+        '<div class="mt-4">' + UI.watchButton(lot.id, 'full') + '</div></aside>';
+    }
+
+    function notFoundBlock() {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      return '<div class="flex min-h-[70vh] w-full flex-col items-center justify-center px-4 py-16 text-center">' +
+        '<span class="flex h-20 w-20 items-center justify-center rounded-3xl bg-brand-50 text-brand-500 dark:bg-brand-500/15">' + icon('gavel', { size: 36 }) + '</span>' +
+        '<p class="mt-6 text-title-md font-bold text-heading">404</p>' +
+        '<h1 class="mt-1 text-xl font-semibold text-heading">' + esc(t('notFound.title')) + '</h1>' +
+        '<p class="mt-3 max-w-md text-sm text-muted">' + esc(t('notFound.text')) + '</p>' +
+        '<div class="mt-7 flex flex-wrap items-center justify-center gap-3">' +
+        '<a href="index.html" class="inline-flex h-11 items-center gap-2 rounded-lg bg-brand-500 px-5 text-sm font-medium text-white transition hover:bg-brand-600">' +
+        icon('home', { size: 16 }) + esc(t('notFound.home')) + '</a>' +
+        '<a href="leiloes.html" class="inline-flex h-11 items-center gap-2 rounded-lg border border-themed px-5 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+        esc(t('notFound.auctions')) + '</a></div></div>';
+    }
+
+    // ---- Interação ----------------------------------------------------------
+
+    document.addEventListener('submit', function (e) {
+      if (e.target.id !== 'bid-form') return;
+      e.preventDefault();
+      const t = UI.t;
+      const lot = Query.lotBySlug(AU.get().lots, UI.param('slug'));
+      if (!lot) return;
+
+      bidError = '';
+      const value = Number(amount);
+      if (!Number.isFinite(value) || value <= 0) {
+        bidError = t('bid.errorInvalid');
+        UI.rerender();
+        return;
+      }
+
+      const ceiling = autoOn ? Number(maxAmount) : NaN;
+      const result = AU.placeBid({
+        lotId: lot.id,
+        bidderId: AU.VISITOR_BIDDER_ID,
+        amount: value,
+        maxAmount: autoOn && Number.isFinite(ceiling) && ceiling >= value ? ceiling : null,
+      });
+
+      if (!result.ok) {
+        const minimum = Query.minimumBid(lot, AU.get().bids);
+        switch (result.error) {
+          case 'below-minimum':
+            bidError = t('bid.errorBelow', { value: UI.fmtCurrency(result.minimum != null ? result.minimum : minimum) });
+            break;
+          case 'blocked':
+            bidError = t('bid.errorBlocked');
+            break;
+          case 'over-limit':
+            bidError = t('bid.errorLimit', { value: UI.fmtCurrency(result.limit || 0) });
+            break;
+          case 'not-enabled':
+            bidError = t('bid.errorNotEnabled');
+            break;
+          default:
+            bidError = t('bid.errorClosed');
+        }
+        UI.rerender();
+        return;
+      }
+
+      if (result.bid) Watch.rememberBid(result.bid.id);
+      UI.notifySuccess(t('bid.success', { value: UI.fmtCurrency(value) }));
+
+      // O robô de outro participante pode ter coberto na mesma hora.
+      const covered = (result.autoBids || []).filter((b) => b.bidderId !== AU.VISITOR_BIDDER_ID);
+      if (covered.length) {
+        UI.notifyWarning(t('bid.outbidByAuto', { value: UI.fmtCurrency(covered[covered.length - 1].amount) }));
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      const quick = e.target.closest('[data-quick]');
+      if (quick) { amount = quick.getAttribute('data-quick'); UI.rerender(); return; }
+
+      if (e.target.closest('[data-toggle-auto]')) { autoOn = !autoOn; UI.rerender(); return; }
+
+      if (e.target.closest('[data-auto-off]')) {
+        const lot = Query.lotBySlug(AU.get().lots, UI.param('slug'));
+        if (!lot) return;
+        AU.setAutoBid(lot.id, AU.VISITOR_BIDDER_ID, null);
+        autoOn = false;
+        maxAmount = '';
+        UI.notify(UI.t('bid.autoCanceled'), 'info');
+        return;
+      }
+
+      const thumb = e.target.closest('[data-gallery-index]');
+      if (thumb) { galleryIndex = Number(thumb.getAttribute('data-gallery-index')); UI.rerender(); return; }
+
+      const arrow = e.target.closest('[data-gallery]');
+      if (arrow) {
+        const lot = Query.lotBySlug(AU.get().lots, UI.param('slug'));
+        if (!lot) return;
+        const total = (lot.seeds && lot.seeds.length) || 1;
+        galleryIndex = arrow.getAttribute('data-gallery') === 'prev'
+          ? (galleryIndex - 1 + total) % total
+          : (galleryIndex + 1) % total;
+        UI.rerender();
+      }
+    });
+
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'bid-amount') { amount = e.target.value; return; }
+      if (e.target.id === 'bid-max') { maxAmount = e.target.value; }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

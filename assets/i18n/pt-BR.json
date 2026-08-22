@@ -1,0 +1,610 @@
+{
+  "brand": "Martelo",
+  "brandFull": "Martelo — Leilões",
+  "common": {
+    "search": "Buscar",
+    "noResults": "Nenhum resultado",
+    "previous": "Anterior",
+    "next": "Avançar",
+    "back": "Voltar",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "confirm": "Confirmar",
+    "edit": "Editar",
+    "remove": "Remover",
+    "add": "Adicionar",
+    "all": "Todos",
+    "theme": "Tema",
+    "loading": "Carregando",
+    "actions": "Ações",
+    "status": "Situação",
+    "viewAll": "Ver tudo",
+    "optional": "opcional",
+    "filters": "Filtros",
+    "clearFilters": "Limpar filtros",
+    "sortBy": "Ordenar por",
+    "category": "Categoria",
+    "auction": "Pregão",
+    "lot": "Lote",
+    "total": "Total",
+    "details": "Detalhes",
+    "yes": "Sim",
+    "no": "Não",
+    "none": "Nenhum",
+    "grid": "Grade",
+    "list": "Lista",
+    "lotsCount_one": "{{count}} lote",
+    "lotsCount_other": "{{count}} lotes",
+    "bidsCount_one": "{{count}} lance",
+    "bidsCount_other": "{{count}} lances",
+    "biddersCount_one": "{{count}} participante",
+    "biddersCount_other": "{{count}} participantes",
+    "watchersCount_one": "{{count}} pessoa acompanhando",
+    "watchersCount_other": "{{count}} pessoas acompanhando",
+    "viewsCount_one": "{{count}} visualização",
+    "viewsCount_other": "{{count}} visualizações"
+  },
+  "nav": {
+    "home": "Início",
+    "auctions": "Pregões",
+    "myBids": "Meus lances",
+    "howItWorks": "Como funciona",
+    "login": "Entrar",
+    "register": "Cadastrar",
+    "dashboard": "Área do leiloeiro"
+  },
+  "appNav": {
+    "operationSection": "Operação",
+    "catalogSection": "Catálogo",
+    "accountSection": "Conta",
+    "dashboard": "Visão geral",
+    "auctions": "Pregões",
+    "lots": "Lotes",
+    "awards": "Arremates",
+    "bidders": "Participantes",
+    "settings": "Configurações",
+    "notifications": "Notificações",
+    "collapse": "Recolher menu",
+    "logout": "Sair",
+    "viewSite": "Ver o site público",
+    "newLot": "Novo lote",
+    "liveTitle": "Pregão ao vivo",
+    "liveDesc_one": "{{count}} lote aceitando lance agora",
+    "liveDesc_other": "{{count}} lotes aceitando lance agora",
+    "openLive": "Abrir a lista"
+  },
+  "notifications": {
+    "newBid": "Novo lance no lote {{name}}",
+    "lotClosing": "{{name}} encerra em menos de uma hora",
+    "paymentReceived": "Pagamento confirmado: {{name}}"
+  },
+  "auth": {
+    "loginTitle": "Entrar na área do leiloeiro",
+    "loginSubtitle": "Monte o pregão, acompanhe os lances e feche o arremate.",
+    "registerTitle": "Criar conta",
+    "registerSubtitle": "Cadastre-se para dar lance nos pregões abertos.",
+    "email": "E-mail",
+    "password": "Senha",
+    "name": "Nome completo",
+    "remember": "Lembrar de mim",
+    "forgot": "Esqueci a senha",
+    "loginCta": "Entrar",
+    "loggingIn": "Entrando",
+    "registerCta": "Criar conta",
+    "registering": "Criando",
+    "noAccount": "Ainda não tem conta?",
+    "hasAccount": "Já tem conta?",
+    "loginLink": "Entrar",
+    "loginError": "Não foi possível entrar. Confira os dados e tente de novo.",
+    "loginSuccess": "Bem-vindo de volta.",
+    "registerSuccess": "Conta criada com sucesso.",
+    "demoTitle": "Conta de demonstração",
+    "demoHint": "Qualquer e-mail e senha entram nesta demonstração.",
+    "terms": "Li e aceito o edital e as condições de participação."
+  },
+  "status": {
+    "auction": {
+      "agendado": "Agendado",
+      "aberto": "Aberto",
+      "encerrado": "Encerrado"
+    },
+    "lot": {
+      "aberto": "Aberto",
+      "arrematado": "Arrematado",
+      "semLance": "Sem venda",
+      "retirado": "Retirado"
+    },
+    "payment": {
+      "pendente": "Pendente",
+      "pago": "Pago",
+      "atrasado": "Atrasado"
+    }
+  },
+  "countdown": {
+    "endsIn": "Encerra em",
+    "opensIn": "Abre em",
+    "ended": "Encerrado",
+    "finalSeconds": "Reta final",
+    "day": "d",
+    "hour": "h",
+    "minute": "min",
+    "second": "s",
+    "closingToday": "Encerra hoje"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Pregão em destaque",
+      "cta": "Ver os lotes",
+      "secondary": "Como funciona",
+      "commission": "Comissão de {{percent}}%",
+      "byAuctioneer": "Leiloeira responsável: {{name}}",
+      "openLots_one": "{{count}} lote aberto",
+      "openLots_other": "{{count}} lotes abertos"
+    },
+    "closing": {
+      "title": "Encerrando nas próximas horas",
+      "subtitle": "O cronômetro corre em tempo real. Quando zera, o lote fecha sozinho.",
+      "empty": "Nenhum lote encerra nas próximas horas.",
+      "emptyDesc": "Confira os pregões abertos para ver o catálogo completo."
+    },
+    "categories": {
+      "title": "Categorias",
+      "subtitle": "Do sedã de diretoria ao torno mecânico.",
+      "lots_one": "{{count}} lote",
+      "lots_other": "{{count}} lotes"
+    },
+    "how": {
+      "title": "Como dar o primeiro lance",
+      "subtitle": "Três passos, sem burocracia.",
+      "cta": "Ler as regras completas"
+    },
+    "awards": {
+      "title": "Últimos arremates",
+      "subtitle": "Valores já com a comissão do leiloeiro.",
+      "empty": "Nenhum arremate registrado ainda."
+    },
+    "stats": {
+      "lots": "Lotes no catálogo",
+      "bidders": "Participantes habilitados",
+      "sold": "Taxa de arremate",
+      "volume": "Valor em disputa"
+    }
+  },
+  "auctions": {
+    "title": "Pregões",
+    "subtitle": "Agendados, abertos e encerrados — com data, número de lotes e leiloeiro.",
+    "filterAll": "Todos",
+    "empty": "Nenhum pregão nesta situação.",
+    "emptyDesc": "Troque o filtro para ver os outros pregões.",
+    "opensAt": "Abertura",
+    "closesAt": "Encerramento",
+    "auctioneer": "Leiloeiro",
+    "commission": "Comissão",
+    "location": "Visitação",
+    "view": "Ver o pregão"
+  },
+  "auction": {
+    "notice": "Edital",
+    "payment": "Condições de pagamento",
+    "lots": "Lotes do pregão",
+    "about": "Sobre o pregão",
+    "registration": "Matrícula {{code}}",
+    "empty": "Nenhum lote com esse filtro.",
+    "emptyDesc": "Limpe a busca ou escolha outra categoria.",
+    "sort": {
+      "closing": "Encerrando primeiro",
+      "number": "Número do lote",
+      "priceAsc": "Menor preço",
+      "priceDesc": "Maior preço",
+      "bids": "Mais disputados"
+    },
+    "scheduled": "Este pregão ainda não abriu. Os lances começam na data de abertura.",
+    "finished": "Pregão encerrado. Os valores abaixo são os de fechamento."
+  },
+  "lot": {
+    "number": "Lote {{number}}",
+    "currentPrice": "Lance atual",
+    "startPrice": "Lance inicial",
+    "noBidsYet": "Nenhum lance até agora",
+    "increment": "Incremento",
+    "minimumNext": "Próximo lance mínimo",
+    "description": "Descrição",
+    "report": "Laudo de vistoria",
+    "history": "Histórico de lances",
+    "historyEmpty": "Este lote ainda não recebeu lance.",
+    "historyEmptyDesc": "O primeiro lance vale o preço inicial.",
+    "similar": "Lotes parecidos",
+    "watch": "Acompanhar",
+    "watching": "Acompanhando",
+    "watchAdded": "Lote adicionado à sua lista.",
+    "watchRemoved": "Lote retirado da sua lista.",
+    "reserve": "Este lote tem preço de reserva.",
+    "reserveHint": "O valor da reserva não é divulgado.",
+    "reserveMet": "Preço de reserva atingido",
+    "reserveNotMet": "Preço de reserva não atingido",
+    "reserveNotMetDesc": "O lote encerrou sem venda porque o maior lance ficou abaixo da reserva.",
+    "sold": "Arrematado por {{value}}",
+    "soldBy": "Arrematante: {{name}}",
+    "withdrawn": "Lote retirado do pregão pelo vendedor.",
+    "noSale": "Lote encerrado sem venda.",
+    "auctionScheduled": "Os lances abrem em {{date}}.",
+    "gallery": "Fotos do lote",
+    "auto": "Automático",
+    "you": "Você",
+    "leading": "Ganhando",
+    "canceled": "Cancelado",
+    "share": "Compartilhar",
+    "shareCopied": "Link copiado para a área de transferência."
+  },
+  "bid": {
+    "title": "Dar lance",
+    "yourBid": "Seu lance",
+    "placeBid": "Confirmar lance",
+    "minimum": "Mínimo: {{value}}",
+    "quickBid": "Lance rápido",
+    "autoTitle": "Lance automático",
+    "autoHint": "Informe o teto e o robô cobre os outros pelo incremento mínimo.",
+    "autoMax": "Teto do lance automático",
+    "autoActive": "Robô ativo até {{value}}",
+    "autoCancel": "Desligar o robô",
+    "autoCanceled": "Lance automático desligado.",
+    "success": "Lance de {{value}} registrado.",
+    "outbidByAuto": "Você foi coberto por um lance automático de {{value}}.",
+    "errorBelow": "O lance precisa ser de pelo menos {{value}}.",
+    "errorClosed": "Este lote não aceita mais lances.",
+    "errorBlocked": "Seu cadastro está bloqueado para dar lances.",
+    "errorLimit": "O lance passa do seu limite aprovado de {{value}}.",
+    "errorNotEnabled": "Você não está habilitado neste pregão.",
+    "errorInvalid": "Informe um valor válido.",
+    "closedTitle": "Lances encerrados",
+    "winning": "Você está ganhando este lote.",
+    "outbid": "Seu lance foi coberto.",
+    "commissionNote": "Sobre o valor do arremate incide {{percent}}% de comissão do leiloeiro."
+  },
+  "myBids": {
+    "title": "Meus lances",
+    "subtitle": "Tudo em que você deu lance, separado pela sua posição atual.",
+    "tabs": {
+      "ganhando": "Ganhando",
+      "coberto": "Coberto",
+      "arrematado": "Arrematado"
+    },
+    "empty": "Nada por aqui ainda.",
+    "emptyDesc": "Dê um lance em qualquer lote aberto para acompanhar por aqui.",
+    "emptyCta": "Ver os pregões abertos",
+    "yourBid": "Seu lance",
+    "leadingBid": "Lance atual",
+    "behind": "Falta para cobrir",
+    "coverIt": "Cobrir o lance",
+    "commission": "Comissão",
+    "totalDue": "Total a pagar",
+    "summary_one": "{{count}} lote acompanhado",
+    "summary_other": "{{count}} lotes acompanhados"
+  },
+  "howItWorks": {
+    "title": "Como funciona",
+    "subtitle": "Do cadastro ao pagamento do arremate, sem letra miúda.",
+    "stepsTitle": "Passo a passo",
+    "steps": {
+      "s1": {
+        "title": "Cadastre-se e habilite-se",
+        "text": "O cadastro leva dois minutos. Para pregões de veículos e imóveis pedimos documento com foto e comprovante de endereço antes de liberar o lance."
+      },
+      "s2": {
+        "title": "Estude o lote",
+        "text": "Todo lote traz descrição, laudo de vistoria e fotos. Quando há visitação, o endereço e o horário aparecem na página do pregão."
+      },
+      "s3": {
+        "title": "Dê o lance",
+        "text": "O primeiro lance vale o preço inicial. Depois disso, cada lance precisa alcançar o lance atual somado ao incremento do lote."
+      },
+      "s4": {
+        "title": "Acompanhe o cronômetro",
+        "text": "Cada lote tem o próprio horário de encerramento. Quando o cronômetro zera, o maior lance válido leva o lote."
+      },
+      "s5": {
+        "title": "Pague e retire",
+        "text": "O arrematante recebe a fatura com o valor do lance mais a comissão do leiloeiro. A retirada é liberada depois da compensação."
+      }
+    },
+    "feesTitle": "Taxas e prazos",
+    "fees": {
+      "commission": "Comissão do leiloeiro",
+      "commissionValue": "5% a 10% sobre o valor do arremate, informado no edital de cada pregão.",
+      "payment": "Prazo de pagamento",
+      "paymentValue": "De 24 horas a 3 dias úteis, conforme o pregão.",
+      "withdrawal": "Prazo de retirada",
+      "withdrawalValue": "De 10 a 15 dias corridos após a compensação do pagamento.",
+      "giveUp": "Desistência do arremate",
+      "giveUpValue": "Multa de 20% sobre o valor do lance, além da comissão devida."
+    },
+    "faqTitle": "Perguntas frequentes",
+    "faq": {
+      "q1": "O que acontece quando o cronômetro zera?",
+      "a1": "O lote encerra na hora e o maior lance válido vence. Se houver preço de reserva e ele não for alcançado, o lote encerra sem venda e pode voltar em um pregão futuro.",
+      "q2": "O que é preço de reserva?",
+      "a2": "É o valor mínimo combinado com o vendedor. Ele não é divulgado: você só descobre que a reserva não foi atingida quando o lote encerra sem venda.",
+      "q3": "Como funciona o lance automático?",
+      "a3": "Você informa o teto que aceita pagar. O sistema dá o lance mínimo por você e, sempre que alguém cobrir, sobe pelo incremento até o seu teto. Esses lances aparecem marcados como automáticos no histórico.",
+      "q4": "Posso cancelar um lance?",
+      "a4": "Não. O lance é irretratável. Só o leiloeiro cancela um lance, e apenas quando há erro comprovado — nesse caso o preço do lote é recalculado na hora.",
+      "q5": "Quanto vou pagar no total?",
+      "a5": "O valor do lance mais a comissão do leiloeiro informada no edital. Impostos, transferência e transporte, quando houver, correm por conta do arrematante.",
+      "q6": "Preciso ir até o local para dar lance?",
+      "a6": "Não. Todo o pregão acontece pelo site. A visitação presencial é opcional e serve para você conferir o estado do bem antes de dar lance."
+    },
+    "ctaTitle": "Pronto para dar o primeiro lance?",
+    "ctaText": "Os pregões abertos aceitam lance agora mesmo.",
+    "ctaButton": "Ver pregões abertos"
+  },
+  "dashboard": {
+    "title": "Visão geral",
+    "subtitle": "O que está em disputa hoje e o que já fechou.",
+    "kpi": {
+      "openLots": "Lotes abertos",
+      "openLotsHint": "Aceitando lance agora",
+      "bidsToday": "Lances hoje",
+      "bidsTodayHint": "Desde a meia-noite",
+      "inDispute": "Valor em disputa",
+      "inDisputeHint": "Soma do lance atual dos lotes abertos",
+      "sellRate": "Taxa de arremate",
+      "sellRateHint": "Lotes vendidos entre os encerrados"
+    },
+    "chart": {
+      "title": "Lances por dia",
+      "hint_one": "Último {{count}} dia",
+      "hint_other": "Últimos {{count}} dias",
+      "series": "Lances"
+    },
+    "closing": {
+      "title": "Encerrando primeiro",
+      "empty": "Nenhum lote aberto no momento.",
+      "emptyDesc": "Abra um pregão para começar a receber lances."
+    },
+    "recent": {
+      "title": "Lances recentes",
+      "empty": "Nenhum lance registrado.",
+      "emptyDesc": "Os lances aparecem aqui assim que os participantes derem o primeiro."
+    },
+    "hottest": "Lotes mais disputados"
+  },
+  "auctionsAdmin": {
+    "title": "Pregões",
+    "subtitle": "Datas, comissão, edital e situação de cada pregão.",
+    "new": "Novo pregão",
+    "edit": "Editar pregão",
+    "create": "Cadastrar pregão",
+    "columns": {
+      "auction": "Pregão",
+      "period": "Período",
+      "lots": "Lotes",
+      "commission": "Comissão",
+      "auctioneer": "Leiloeiro",
+      "status": "Situação"
+    },
+    "form": {
+      "title": "Título",
+      "description": "Descrição",
+      "notice": "Edital",
+      "noticeHint": "Um parágrafo por linha.",
+      "paymentTerms": "Condições de pagamento",
+      "paymentTermsHint": "Um item por linha.",
+      "opensAt": "Abertura",
+      "closesAt": "Encerramento",
+      "commission": "Comissão (%)",
+      "auctioneer": "Leiloeiro responsável",
+      "status": "Situação",
+      "location": "Cidade da visitação",
+      "categories": "Categorias"
+    },
+    "saved": "Pregão salvo.",
+    "removed": "Pregão removido.",
+    "confirmRemove": "Remover o pregão \"{{title}}\" e todos os lotes dele?",
+    "empty": "Nenhum pregão cadastrado.",
+    "emptyDesc": "Cadastre o primeiro pregão para montar o catálogo."
+  },
+  "lotsAdmin": {
+    "title": "Lotes",
+    "subtitle": "Preço inicial, incremento, reserva e situação de cada lote.",
+    "new": "Novo lote",
+    "searchPlaceholder": "Buscar por título ou número",
+    "columns": {
+      "lot": "Lote",
+      "auction": "Pregão",
+      "category": "Categoria",
+      "start": "Inicial",
+      "increment": "Incremento",
+      "reserve": "Reserva",
+      "current": "Atual",
+      "bids": "Lances",
+      "closes": "Encerra",
+      "status": "Situação"
+    },
+    "empty": "Nenhum lote com esse filtro.",
+    "emptyDesc": "Ajuste a busca ou troque o pregão selecionado.",
+    "removed": "Lote removido.",
+    "confirmRemove": "Remover o lote \"{{title}}\"?",
+    "created": "Lote criado. Complete os dados nas abas.",
+    "closeNow": "Encerrar agora",
+    "closed": "Lote encerrado."
+  },
+  "lotEditor": {
+    "title": "Lote {{number}}",
+    "backToList": "Voltar para os lotes",
+    "tabs": {
+      "data": "Dados",
+      "photos": "Fotos",
+      "price": "Preço",
+      "bids": "Lances"
+    },
+    "data": {
+      "title": "Título",
+      "description": "Descrição",
+      "report": "Laudo de vistoria",
+      "category": "Categoria",
+      "auction": "Pregão",
+      "status": "Situação",
+      "closesAt": "Encerramento"
+    },
+    "photos": {
+      "title": "Fotos do lote",
+      "hint": "A primeira foto é a capa na vitrine.",
+      "seed": "Semente da imagem",
+      "add": "Adicionar foto",
+      "remove": "Remover foto",
+      "cover": "Capa",
+      "empty": "Nenhuma foto neste lote.",
+      "emptyDesc": "Adicione ao menos uma foto para o lote aparecer bem na vitrine."
+    },
+    "price": {
+      "start": "Lance inicial",
+      "increment": "Incremento mínimo",
+      "reserve": "Preço de reserva",
+      "reserveHint": "Deixe vazio para o lote não ter reserva.",
+      "reserveOn": "Este lote tem preço de reserva",
+      "current": "Lance atual",
+      "currentHint": "Calculado a partir do maior lance válido — não é um campo.",
+      "commission": "Comissão do pregão",
+      "estimate": "Total estimado no arremate atual"
+    },
+    "bids": {
+      "title": "Histórico de lances",
+      "empty": "Este lote ainda não recebeu lance.",
+      "emptyDesc": "Assim que alguém der lance, o histórico aparece aqui.",
+      "bidder": "Participante",
+      "amount": "Valor",
+      "at": "Quando",
+      "type": "Tipo",
+      "manual": "Manual",
+      "cancel": "Cancelar lance",
+      "confirmCancel": "Cancelar o lance de {{value}}? O preço do lote é recalculado.",
+      "canceled": "Lance cancelado e preço recalculado."
+    },
+    "saved": "Lote salvo."
+  },
+  "awards": {
+    "title": "Arremates",
+    "subtitle": "Lotes vendidos, com comprador, comissão e situação do pagamento.",
+    "columns": {
+      "lot": "Lote",
+      "buyer": "Comprador",
+      "amount": "Valor",
+      "commission": "Comissão",
+      "total": "Total",
+      "payment": "Pagamento",
+      "date": "Data"
+    },
+    "empty": "Nenhum arremate registrado.",
+    "emptyDesc": "Os lotes vendidos aparecem aqui quando o pregão encerra.",
+    "markPaid": "Marcar como pago",
+    "markPending": "Marcar como pendente",
+    "markLate": "Marcar como atrasado",
+    "updated": "Situação do pagamento atualizada.",
+    "kpi": {
+      "sold": "Lotes vendidos",
+      "revenue": "Valor arrematado",
+      "commission": "Comissão do leiloeiro",
+      "pending": "A receber"
+    },
+    "filterPayment": "Pagamento",
+    "paidAt": "Pago em {{date}}"
+  },
+  "bidders": {
+    "title": "Participantes",
+    "subtitle": "Habilitação por pregão, documento, limite e bloqueio.",
+    "columns": {
+      "bidder": "Participante",
+      "document": "Documento",
+      "joined": "Cadastro",
+      "limit": "Limite",
+      "auctions": "Habilitado em",
+      "status": "Situação"
+    },
+    "noLimit": "Sem limite",
+    "blocked": "Bloqueado",
+    "active": "Ativo",
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "blockedToast": "Participante bloqueado.",
+    "unblockedToast": "Participante liberado.",
+    "enrollTitle": "Habilitação em pregões",
+    "enrollHint": "Marque os pregões em que este participante pode dar lance.",
+    "enrollUpdated": "Habilitação atualizada.",
+    "limitLabel": "Limite aprovado",
+    "limitSaved": "Limite atualizado.",
+    "empty": "Nenhum participante com esse filtro.",
+    "emptyDesc": "Troque o filtro de pregão ou limpe a busca.",
+    "searchPlaceholder": "Buscar por nome ou documento",
+    "filterAuction": "Pregão",
+    "onlyBlocked": "Só bloqueados"
+  },
+  "settings": {
+    "title": "Configurações",
+    "subtitle": "Perfil, casa de leilões, regras padrão e preferências.",
+    "tabs": {
+      "profile": "Perfil",
+      "house": "Casa de leilões",
+      "rules": "Regras padrão",
+      "preferences": "Preferências"
+    },
+    "profile": {
+      "name": "Nome",
+      "email": "E-mail",
+      "role": "Cargo",
+      "registration": "Matrícula na junta comercial",
+      "phone": "Telefone"
+    },
+    "house": {
+      "name": "Razão social",
+      "document": "CNPJ",
+      "address": "Endereço",
+      "city": "Cidade",
+      "site": "Site"
+    },
+    "rules": {
+      "commission": "Comissão padrão (%)",
+      "increment": "Incremento padrão",
+      "paymentDays": "Prazo de pagamento (dias)",
+      "withdrawalDays": "Prazo de retirada (dias)",
+      "autoExtend": "Prorrogar o lote em 3 minutos a cada lance na reta final",
+      "requireDocs": "Exigir documento aprovado antes de habilitar o participante",
+      "hideReserve": "Nunca revelar o preço de reserva ao participante"
+    },
+    "preferences": {
+      "darkMode": "Tema escuro",
+      "darkModeHint": "Vale para o site público e para a área do leiloeiro.",
+      "language": "Idioma",
+      "emailAlerts": "Avisar por e-mail a cada lance na reta final",
+      "cookieBanner": "Mostrar o aviso de cookies de novo"
+    },
+    "danger": {
+      "title": "Restaurar a demonstração",
+      "text": "Volta os pregões, lotes e lances para os dados originais.",
+      "button": "Restaurar dados",
+      "done": "Dados restaurados."
+    },
+    "saved": "Configurações salvas."
+  },
+  "notFound": {
+    "title": "Lote não encontrado",
+    "text": "A página que você procurou saiu do pregão. Volte ao catálogo para achar outro lote.",
+    "home": "Ir para o início",
+    "auctions": "Ver os pregões"
+  },
+  "cookie": {
+    "title": "Este site usa cookies",
+    "desc": "Guardamos apenas o necessário para lembrar o seu tema, o idioma e os lotes que você acompanha.",
+    "policy": "Política de privacidade",
+    "accept": "Aceitar",
+    "decline": "Recusar"
+  },
+  "footer": {
+    "tagline": "Casa de leilões online: pregões com lotes, lances com cronômetro, arremate e comissão calculada na hora.",
+    "rights": "Todos os direitos reservados.",
+    "notice": "Editais",
+    "help": "Ajuda",
+    "privacy": "Privacidade",
+    "terms": "Termos de uso"
+  }
+}

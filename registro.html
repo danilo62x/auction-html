@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Martelo — Leilões</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/au.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</head>
+<body data-shell="blank">
+  <div id="page"></div>
+
+  <script>
+    // Criar conta: cadastro fictício, entra direto na área do leiloeiro.
+    let name = '';
+    let email = '';
+    let password = '';
+    let showPassword = false;
+    let accepted = false;
+    let loading = false;
+    let error = '';
+
+    const CONTROL = 'h-11 w-full rounded-lg border border-themed bg-gray-50 pl-10 pr-3 text-sm text-body outline-none focus:border-brand-300 focus-ring dark:bg-gray-900';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      UI.setTitle(t('auth.registerTitle'));
+
+      const field = (id, type, value, label, iconName, placeholder, extra) =>
+        '<div><label class="mb-2 block text-sm font-medium text-heading" for="' + id + '">' + esc(label) + '</label>' +
+        '<div class="relative"><span class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">' +
+        icon(iconName, { size: 18 }) + '</span>' +
+        '<input id="' + id + '" type="' + type + '" required value="' + esc(value) + '" placeholder="' + esc(placeholder) +
+        '" class="' + CONTROL + (extra ? ' pr-10' : '') + '"/>' + (extra || '') + '</div></div>';
+
+      const eye =
+        '<button type="button" data-toggle-password aria-label="' + esc(t('auth.password')) +
+        '" class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">' +
+        icon(showPassword ? 'eye-off' : 'eye', { size: 18 }) + '</button>';
+
+      const form =
+        '<form id="register-form" class="space-y-5">' +
+        field('name', 'text', name, t('auth.name'), 'user', 'Bruno Salgado') +
+        field('email', 'email', email, t('auth.email'), 'mail', 'voce@martelo.com') +
+        field('password', showPassword ? 'text' : 'password', password, t('auth.password'), 'lock', '••••••••', eye) +
+        '<label class="flex items-start gap-2 text-sm text-body">' +
+        '<input id="accept" type="checkbox" required' + (accepted ? ' checked' : '') + ' class="mt-0.5 h-4 w-4 rounded border-themed accent-brand-500"/>' +
+        '<span class="min-w-0">' + esc(t('auth.terms')) + '</span></label>' +
+        '<button type="submit"' + (loading ? ' disabled' : '') +
+        ' class="focus-ring flex h-11 w-full items-center justify-center rounded-lg bg-brand-500 text-sm font-medium text-white shadow-theme-xs transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60">' +
+        (loading
+          ? '<span class="flex items-center gap-2"><span class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>' + esc(t('auth.registering')) + '</span>'
+          : esc(t('auth.registerCta'))) +
+        '</button>' +
+        (error
+          ? '<p class="rounded-lg bg-error-50 px-4 py-2 text-center text-sm text-error-600 dark:bg-error-500/15 dark:text-error-500">' + esc(error) + '</p>'
+          : '') +
+        '</form>';
+
+      const footer = esc(t('auth.hasAccount')) +
+        ' <a href="login.html" class="font-medium text-brand-500 hover:text-brand-600">' + esc(t('auth.loginLink')) + '</a>';
+
+      document.getElementById('page').innerHTML =
+        UI.authShell(t('auth.registerTitle'), t('auth.registerSubtitle'), form, footer);
+    };
+
+    document.addEventListener('submit', async function (e) {
+      if (e.target.id !== 'register-form') return;
+      e.preventDefault();
+      error = '';
+      loading = true;
+      UI.rerender();
+      const ok = await Auth.register(name, email, password);
+      loading = false;
+      if (!ok) {
+        error = UI.t('auth.loginError');
+        UI.rerender();
+        return;
+      }
+      UI.notifySuccess(UI.t('auth.registerSuccess'));
+      location.href = 'app.html';
+    });
+
+    document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-toggle-password]')) { showPassword = !showPassword; UI.rerender(); }
+    });
+
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'name') name = e.target.value;
+      if (e.target.id === 'email') email = e.target.value;
+      if (e.target.id === 'password') password = e.target.value;
+    });
+
+    document.addEventListener('change', function (e) {
+      if (e.target.id === 'accept') accepted = e.target.checked;
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>

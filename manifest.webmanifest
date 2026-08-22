@@ -1,0 +1,15 @@
+{
+  "name": "Martelo — Leilões",
+  "short_name": "Martelo",
+  "description": "HTML + Tailwind 4 — casa de leilões online com pregões, lotes, lances com cronômetro, arremate e comissão",
+  "theme_color": "#465fff",
+  "background_color": "#ffffff",
+  "display": "standalone",
+  "scope": "./",
+  "start_url": "./index.html",
+  "icons": [
+    { "src": "pwa-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "pwa-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,610 @@
+{
+  "brand": "Martelo",
+  "brandFull": "Martelo — Subastas",
+  "common": {
+    "search": "Buscar",
+    "noResults": "Sin resultados",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "back": "Volver",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "confirm": "Confirmar",
+    "edit": "Editar",
+    "remove": "Eliminar",
+    "add": "Añadir",
+    "all": "Todos",
+    "theme": "Tema",
+    "loading": "Cargando",
+    "actions": "Acciones",
+    "status": "Situación",
+    "viewAll": "Ver todo",
+    "optional": "opcional",
+    "filters": "Filtros",
+    "clearFilters": "Limpiar filtros",
+    "sortBy": "Ordenar por",
+    "category": "Categoría",
+    "auction": "Subasta",
+    "lot": "Lote",
+    "total": "Total",
+    "details": "Detalles",
+    "yes": "Sí",
+    "no": "No",
+    "none": "Ninguno",
+    "grid": "Cuadrícula",
+    "list": "Lista",
+    "lotsCount_one": "{{count}} lote",
+    "lotsCount_other": "{{count}} lotes",
+    "bidsCount_one": "{{count}} puja",
+    "bidsCount_other": "{{count}} pujas",
+    "biddersCount_one": "{{count}} participante",
+    "biddersCount_other": "{{count}} participantes",
+    "watchersCount_one": "{{count}} persona siguiendo",
+    "watchersCount_other": "{{count}} personas siguiendo",
+    "viewsCount_one": "{{count}} visita",
+    "viewsCount_other": "{{count}} visitas"
+  },
+  "nav": {
+    "home": "Inicio",
+    "auctions": "Subastas",
+    "myBids": "Mis pujas",
+    "howItWorks": "Cómo funciona",
+    "login": "Entrar",
+    "register": "Registrarse",
+    "dashboard": "Área del subastador"
+  },
+  "appNav": {
+    "operationSection": "Operación",
+    "catalogSection": "Catálogo",
+    "accountSection": "Cuenta",
+    "dashboard": "Resumen",
+    "auctions": "Subastas",
+    "lots": "Lotes",
+    "awards": "Adjudicaciones",
+    "bidders": "Participantes",
+    "settings": "Configuración",
+    "notifications": "Notificaciones",
+    "collapse": "Contraer menú",
+    "logout": "Salir",
+    "viewSite": "Ver el sitio público",
+    "newLot": "Nuevo lote",
+    "liveTitle": "Subasta en vivo",
+    "liveDesc_one": "{{count}} lote aceptando pujas ahora",
+    "liveDesc_other": "{{count}} lotes aceptando pujas ahora",
+    "openLive": "Abrir la lista"
+  },
+  "notifications": {
+    "newBid": "Nueva puja en el lote {{name}}",
+    "lotClosing": "{{name}} cierra en menos de una hora",
+    "paymentReceived": "Pago confirmado: {{name}}"
+  },
+  "auth": {
+    "loginTitle": "Entrar al área del subastador",
+    "loginSubtitle": "Prepara la subasta, sigue las pujas y cierra la adjudicación.",
+    "registerTitle": "Crear cuenta",
+    "registerSubtitle": "Regístrate para pujar en las subastas abiertas.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "name": "Nombre completo",
+    "remember": "Recordarme",
+    "forgot": "Olvidé la contraseña",
+    "loginCta": "Entrar",
+    "loggingIn": "Entrando",
+    "registerCta": "Crear cuenta",
+    "registering": "Creando",
+    "noAccount": "¿Todavía no tienes cuenta?",
+    "hasAccount": "¿Ya tienes cuenta?",
+    "loginLink": "Entrar",
+    "loginError": "No pudimos entrar. Revisa los datos e inténtalo de nuevo.",
+    "loginSuccess": "Bienvenido de vuelta.",
+    "registerSuccess": "Cuenta creada.",
+    "demoTitle": "Cuenta de demostración",
+    "demoHint": "Cualquier correo y contraseña entran en esta demostración.",
+    "terms": "He leído y acepto el pliego y las condiciones de participación."
+  },
+  "status": {
+    "auction": {
+      "agendado": "Programada",
+      "aberto": "Abierta",
+      "encerrado": "Cerrada"
+    },
+    "lot": {
+      "aberto": "Abierto",
+      "arrematado": "Adjudicado",
+      "semLance": "Sin venta",
+      "retirado": "Retirado"
+    },
+    "payment": {
+      "pendente": "Pendiente",
+      "pago": "Pagado",
+      "atrasado": "Atrasado"
+    }
+  },
+  "countdown": {
+    "endsIn": "Cierra en",
+    "opensIn": "Abre en",
+    "ended": "Cerrado",
+    "finalSeconds": "Recta final",
+    "day": "d",
+    "hour": "h",
+    "minute": "min",
+    "second": "s",
+    "closingToday": "Cierra hoy"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Subasta destacada",
+      "cta": "Ver los lotes",
+      "secondary": "Cómo funciona",
+      "commission": "Comisión del {{percent}}%",
+      "byAuctioneer": "Subastadora responsable: {{name}}",
+      "openLots_one": "{{count}} lote abierto",
+      "openLots_other": "{{count}} lotes abiertos"
+    },
+    "closing": {
+      "title": "Cierran en las próximas horas",
+      "subtitle": "El contador corre en vivo. Cuando llega a cero, el lote cierra solo.",
+      "empty": "Ningún lote cierra en las próximas horas.",
+      "emptyDesc": "Mira las subastas abiertas para ver el catálogo completo."
+    },
+    "categories": {
+      "title": "Categorías",
+      "subtitle": "Del sedán de dirección al torno mecánico.",
+      "lots_one": "{{count}} lote",
+      "lots_other": "{{count}} lotes"
+    },
+    "how": {
+      "title": "Cómo hacer la primera puja",
+      "subtitle": "Tres pasos, sin trámites.",
+      "cta": "Leer las reglas completas"
+    },
+    "awards": {
+      "title": "Últimas adjudicaciones",
+      "subtitle": "Los importes ya incluyen la comisión del subastador.",
+      "empty": "Todavía no hay adjudicaciones."
+    },
+    "stats": {
+      "lots": "Lotes en el catálogo",
+      "bidders": "Participantes habilitados",
+      "sold": "Tasa de adjudicación",
+      "volume": "Valor en disputa"
+    }
+  },
+  "auctions": {
+    "title": "Subastas",
+    "subtitle": "Programadas, abiertas y cerradas — con fecha, número de lotes y subastador.",
+    "filterAll": "Todas",
+    "empty": "Ninguna subasta en esta situación.",
+    "emptyDesc": "Cambia el filtro para ver las demás subastas.",
+    "opensAt": "Apertura",
+    "closesAt": "Cierre",
+    "auctioneer": "Subastador",
+    "commission": "Comisión",
+    "location": "Visita",
+    "view": "Ver la subasta"
+  },
+  "auction": {
+    "notice": "Pliego",
+    "payment": "Condiciones de pago",
+    "lots": "Lotes de la subasta",
+    "about": "Sobre la subasta",
+    "registration": "Matrícula {{code}}",
+    "empty": "Ningún lote con ese filtro.",
+    "emptyDesc": "Limpia la búsqueda o elige otra categoría.",
+    "sort": {
+      "closing": "Cierran antes",
+      "number": "Número de lote",
+      "priceAsc": "Menor precio",
+      "priceDesc": "Mayor precio",
+      "bids": "Más disputados"
+    },
+    "scheduled": "Esta subasta aún no abrió. Las pujas empiezan en la fecha de apertura.",
+    "finished": "Subasta cerrada. Los importes de abajo son los de cierre."
+  },
+  "lot": {
+    "number": "Lote {{number}}",
+    "currentPrice": "Puja actual",
+    "startPrice": "Precio de salida",
+    "noBidsYet": "Todavía sin pujas",
+    "increment": "Incremento",
+    "minimumNext": "Próxima puja mínima",
+    "description": "Descripción",
+    "report": "Informe de inspección",
+    "history": "Historial de pujas",
+    "historyEmpty": "Este lote todavía no recibió pujas.",
+    "historyEmptyDesc": "La primera puja vale el precio de salida.",
+    "similar": "Lotes parecidos",
+    "watch": "Seguir",
+    "watching": "Siguiendo",
+    "watchAdded": "Lote añadido a tu lista.",
+    "watchRemoved": "Lote quitado de tu lista.",
+    "reserve": "Este lote tiene precio de reserva.",
+    "reserveHint": "El importe de la reserva no se divulga.",
+    "reserveMet": "Precio de reserva alcanzado",
+    "reserveNotMet": "Precio de reserva no alcanzado",
+    "reserveNotMetDesc": "El lote cerró sin venta porque la puja más alta quedó por debajo de la reserva.",
+    "sold": "Adjudicado por {{value}}",
+    "soldBy": "Comprador: {{name}}",
+    "withdrawn": "Lote retirado de la subasta por el vendedor.",
+    "noSale": "Lote cerrado sin venta.",
+    "auctionScheduled": "Las pujas abren el {{date}}.",
+    "gallery": "Fotos del lote",
+    "auto": "Automática",
+    "you": "Tú",
+    "leading": "Ganando",
+    "canceled": "Cancelada",
+    "share": "Compartir",
+    "shareCopied": "Enlace copiado al portapapeles."
+  },
+  "bid": {
+    "title": "Pujar",
+    "yourBid": "Tu puja",
+    "placeBid": "Confirmar puja",
+    "minimum": "Mínimo: {{value}}",
+    "quickBid": "Puja rápida",
+    "autoTitle": "Puja automática",
+    "autoHint": "Indica tu techo y el robot supera a los demás por el incremento mínimo.",
+    "autoMax": "Techo de la puja automática",
+    "autoActive": "Robot activo hasta {{value}}",
+    "autoCancel": "Apagar el robot",
+    "autoCanceled": "Puja automática apagada.",
+    "success": "Puja de {{value}} registrada.",
+    "outbidByAuto": "Te superó una puja automática de {{value}}.",
+    "errorBelow": "La puja tiene que ser de al menos {{value}}.",
+    "errorClosed": "Este lote ya no acepta pujas.",
+    "errorBlocked": "Tu cuenta está bloqueada para pujar.",
+    "errorLimit": "La puja supera tu límite aprobado de {{value}}.",
+    "errorNotEnabled": "No estás habilitado en esta subasta.",
+    "errorInvalid": "Indica un importe válido.",
+    "closedTitle": "Pujas cerradas",
+    "winning": "Estás ganando este lote.",
+    "outbid": "Tu puja fue superada.",
+    "commissionNote": "Sobre el importe de la adjudicación se aplica un {{percent}}% de comisión del subastador."
+  },
+  "myBids": {
+    "title": "Mis pujas",
+    "subtitle": "Todo lo que pujaste, separado por tu posición actual.",
+    "tabs": {
+      "ganhando": "Ganando",
+      "coberto": "Superado",
+      "arrematado": "Adjudicado"
+    },
+    "empty": "Todavía no hay nada aquí.",
+    "emptyDesc": "Puja en cualquier lote abierto para seguirlo desde aquí.",
+    "emptyCta": "Ver las subastas abiertas",
+    "yourBid": "Tu puja",
+    "leadingBid": "Puja actual",
+    "behind": "Falta para superar",
+    "coverIt": "Superar la puja",
+    "commission": "Comisión",
+    "totalDue": "Total a pagar",
+    "summary_one": "{{count}} lote seguido",
+    "summary_other": "{{count}} lotes seguidos"
+  },
+  "howItWorks": {
+    "title": "Cómo funciona",
+    "subtitle": "Del registro al pago de la adjudicación, sin letra pequeña.",
+    "stepsTitle": "Paso a paso",
+    "steps": {
+      "s1": {
+        "title": "Regístrate y habilítate",
+        "text": "El registro lleva dos minutos. En subastas de vehículos e inmuebles pedimos documento con foto y comprobante de domicilio antes de liberar la puja."
+      },
+      "s2": {
+        "title": "Estudia el lote",
+        "text": "Cada lote trae descripción, informe de inspección y fotos. Cuando hay visita, la dirección y el horario aparecen en la página de la subasta."
+      },
+      "s3": {
+        "title": "Haz tu puja",
+        "text": "La primera puja vale el precio de salida. A partir de ahí, cada puja tiene que alcanzar la puja actual más el incremento del lote."
+      },
+      "s4": {
+        "title": "Sigue el contador",
+        "text": "Cada lote tiene su propio horario de cierre. Cuando el contador llega a cero, la puja válida más alta se lleva el lote."
+      },
+      "s5": {
+        "title": "Paga y retira",
+        "text": "El adjudicatario recibe la factura con el importe de la puja más la comisión. La retirada se libera cuando el pago se acredita."
+      }
+    },
+    "feesTitle": "Tasas y plazos",
+    "fees": {
+      "commission": "Comisión del subastador",
+      "commissionValue": "Del 5% al 10% sobre el importe adjudicado, indicado en el pliego de cada subasta.",
+      "payment": "Plazo de pago",
+      "paymentValue": "De 24 horas a 3 días hábiles, según la subasta.",
+      "withdrawal": "Plazo de retirada",
+      "withdrawalValue": "De 10 a 15 días corridos tras la acreditación del pago.",
+      "giveUp": "Desistimiento de la adjudicación",
+      "giveUpValue": "Multa del 20% sobre el importe de la puja, además de la comisión debida."
+    },
+    "faqTitle": "Preguntas frecuentes",
+    "faq": {
+      "q1": "¿Qué pasa cuando el contador llega a cero?",
+      "a1": "El lote cierra al instante y gana la puja válida más alta. Si hay precio de reserva y no se alcanza, el lote cierra sin venta y puede volver en una subasta futura.",
+      "q2": "¿Qué es el precio de reserva?",
+      "a2": "Es el importe mínimo acordado con el vendedor. No se divulga: solo descubres que la reserva no se alcanzó cuando el lote cierra sin venta.",
+      "q3": "¿Cómo funciona la puja automática?",
+      "a3": "Indicas el techo que aceptas pagar. El sistema hace la puja mínima por ti y, cada vez que alguien te supera, sube por el incremento hasta tu techo. Esas pujas aparecen marcadas como automáticas en el historial.",
+      "q4": "¿Puedo cancelar una puja?",
+      "a4": "No. La puja es firme. Solo el subastador cancela una puja, y únicamente ante un error comprobado — en ese caso el precio del lote se recalcula al momento.",
+      "q5": "¿Cuánto voy a pagar en total?",
+      "a5": "El importe de la puja más la comisión del subastador indicada en el pliego. Impuestos, transferencia y transporte, cuando los haya, corren por cuenta del adjudicatario.",
+      "q6": "¿Tengo que ir al lugar para pujar?",
+      "a6": "No. Toda la subasta ocurre en el sitio. La visita presencial es opcional y sirve para comprobar el estado del bien antes de pujar."
+    },
+    "ctaTitle": "¿Listo para la primera puja?",
+    "ctaText": "Las subastas abiertas aceptan pujas ahora mismo.",
+    "ctaButton": "Ver subastas abiertas"
+  },
+  "dashboard": {
+    "title": "Resumen",
+    "subtitle": "Lo que está en disputa hoy y lo que ya cerró.",
+    "kpi": {
+      "openLots": "Lotes abiertos",
+      "openLotsHint": "Aceptando pujas ahora",
+      "bidsToday": "Pujas hoy",
+      "bidsTodayHint": "Desde la medianoche",
+      "inDispute": "Valor en disputa",
+      "inDisputeHint": "Suma de la puja actual de los lotes abiertos",
+      "sellRate": "Tasa de adjudicación",
+      "sellRateHint": "Lotes vendidos entre los cerrados"
+    },
+    "chart": {
+      "title": "Pujas por día",
+      "hint_one": "Último {{count}} día",
+      "hint_other": "Últimos {{count}} días",
+      "series": "Pujas"
+    },
+    "closing": {
+      "title": "Cierran antes",
+      "empty": "Ningún lote abierto en este momento.",
+      "emptyDesc": "Abre una subasta para empezar a recibir pujas."
+    },
+    "recent": {
+      "title": "Pujas recientes",
+      "empty": "Ninguna puja registrada.",
+      "emptyDesc": "Las pujas aparecen aquí en cuanto los participantes hagan la primera."
+    },
+    "hottest": "Lotes más disputados"
+  },
+  "auctionsAdmin": {
+    "title": "Subastas",
+    "subtitle": "Fechas, comisión, pliego y situación de cada subasta.",
+    "new": "Nueva subasta",
+    "edit": "Editar subasta",
+    "create": "Crear subasta",
+    "columns": {
+      "auction": "Subasta",
+      "period": "Período",
+      "lots": "Lotes",
+      "commission": "Comisión",
+      "auctioneer": "Subastador",
+      "status": "Situación"
+    },
+    "form": {
+      "title": "Título",
+      "description": "Descripción",
+      "notice": "Pliego",
+      "noticeHint": "Un párrafo por línea.",
+      "paymentTerms": "Condiciones de pago",
+      "paymentTermsHint": "Un elemento por línea.",
+      "opensAt": "Apertura",
+      "closesAt": "Cierre",
+      "commission": "Comisión (%)",
+      "auctioneer": "Subastador responsable",
+      "status": "Situación",
+      "location": "Ciudad de la visita",
+      "categories": "Categorías"
+    },
+    "saved": "Subasta guardada.",
+    "removed": "Subasta eliminada.",
+    "confirmRemove": "¿Eliminar la subasta \"{{title}}\" y todos sus lotes?",
+    "empty": "Ninguna subasta registrada.",
+    "emptyDesc": "Crea la primera subasta para montar el catálogo."
+  },
+  "lotsAdmin": {
+    "title": "Lotes",
+    "subtitle": "Precio de salida, incremento, reserva y situación de cada lote.",
+    "new": "Nuevo lote",
+    "searchPlaceholder": "Buscar por título o número",
+    "columns": {
+      "lot": "Lote",
+      "auction": "Subasta",
+      "category": "Categoría",
+      "start": "Salida",
+      "increment": "Incremento",
+      "reserve": "Reserva",
+      "current": "Actual",
+      "bids": "Pujas",
+      "closes": "Cierra",
+      "status": "Situación"
+    },
+    "empty": "Ningún lote con ese filtro.",
+    "emptyDesc": "Ajusta la búsqueda o cambia la subasta seleccionada.",
+    "removed": "Lote eliminado.",
+    "confirmRemove": "¿Eliminar el lote \"{{title}}\"?",
+    "created": "Lote creado. Completa los datos en las pestañas.",
+    "closeNow": "Cerrar ahora",
+    "closed": "Lote cerrado."
+  },
+  "lotEditor": {
+    "title": "Lote {{number}}",
+    "backToList": "Volver a los lotes",
+    "tabs": {
+      "data": "Datos",
+      "photos": "Fotos",
+      "price": "Precio",
+      "bids": "Pujas"
+    },
+    "data": {
+      "title": "Título",
+      "description": "Descripción",
+      "report": "Informe de inspección",
+      "category": "Categoría",
+      "auction": "Subasta",
+      "status": "Situación",
+      "closesAt": "Cierre"
+    },
+    "photos": {
+      "title": "Fotos del lote",
+      "hint": "La primera foto es la portada en el catálogo.",
+      "seed": "Semilla de la imagen",
+      "add": "Añadir foto",
+      "remove": "Eliminar foto",
+      "cover": "Portada",
+      "empty": "Ninguna foto en este lote.",
+      "emptyDesc": "Añade al menos una foto para que el lote luzca bien en el catálogo."
+    },
+    "price": {
+      "start": "Precio de salida",
+      "increment": "Incremento mínimo",
+      "reserve": "Precio de reserva",
+      "reserveHint": "Déjalo vacío para un lote sin reserva.",
+      "reserveOn": "Este lote tiene precio de reserva",
+      "current": "Puja actual",
+      "currentHint": "Se deriva de la puja válida más alta — no es un campo.",
+      "commission": "Comisión de la subasta",
+      "estimate": "Total estimado con la puja actual"
+    },
+    "bids": {
+      "title": "Historial de pujas",
+      "empty": "Este lote todavía no recibió pujas.",
+      "emptyDesc": "En cuanto alguien puje, el historial aparece aquí.",
+      "bidder": "Participante",
+      "amount": "Importe",
+      "at": "Cuándo",
+      "type": "Tipo",
+      "manual": "Manual",
+      "cancel": "Cancelar puja",
+      "confirmCancel": "¿Cancelar la puja de {{value}}? El precio del lote se recalcula.",
+      "canceled": "Puja cancelada y precio recalculado."
+    },
+    "saved": "Lote guardado."
+  },
+  "awards": {
+    "title": "Adjudicaciones",
+    "subtitle": "Lotes vendidos, con comprador, comisión y situación del pago.",
+    "columns": {
+      "lot": "Lote",
+      "buyer": "Comprador",
+      "amount": "Importe",
+      "commission": "Comisión",
+      "total": "Total",
+      "payment": "Pago",
+      "date": "Fecha"
+    },
+    "empty": "Ninguna adjudicación registrada.",
+    "emptyDesc": "Los lotes vendidos aparecen aquí cuando la subasta cierra.",
+    "markPaid": "Marcar como pagado",
+    "markPending": "Marcar como pendiente",
+    "markLate": "Marcar como atrasado",
+    "updated": "Situación del pago actualizada.",
+    "kpi": {
+      "sold": "Lotes vendidos",
+      "revenue": "Importe adjudicado",
+      "commission": "Comisión del subastador",
+      "pending": "Por cobrar"
+    },
+    "filterPayment": "Pago",
+    "paidAt": "Pagado el {{date}}"
+  },
+  "bidders": {
+    "title": "Participantes",
+    "subtitle": "Habilitación por subasta, documento, límite y bloqueo.",
+    "columns": {
+      "bidder": "Participante",
+      "document": "Documento",
+      "joined": "Registro",
+      "limit": "Límite",
+      "auctions": "Habilitado en",
+      "status": "Situación"
+    },
+    "noLimit": "Sin límite",
+    "blocked": "Bloqueado",
+    "active": "Activo",
+    "block": "Bloquear",
+    "unblock": "Desbloquear",
+    "blockedToast": "Participante bloqueado.",
+    "unblockedToast": "Participante liberado.",
+    "enrollTitle": "Habilitación en subastas",
+    "enrollHint": "Marca las subastas en las que este participante puede pujar.",
+    "enrollUpdated": "Habilitación actualizada.",
+    "limitLabel": "Límite aprobado",
+    "limitSaved": "Límite actualizado.",
+    "empty": "Ningún participante con ese filtro.",
+    "emptyDesc": "Cambia el filtro de subasta o limpia la búsqueda.",
+    "searchPlaceholder": "Buscar por nombre o documento",
+    "filterAuction": "Subasta",
+    "onlyBlocked": "Solo bloqueados"
+  },
+  "settings": {
+    "title": "Configuración",
+    "subtitle": "Perfil, casa de subastas, reglas por defecto y preferencias.",
+    "tabs": {
+      "profile": "Perfil",
+      "house": "Casa de subastas",
+      "rules": "Reglas por defecto",
+      "preferences": "Preferencias"
+    },
+    "profile": {
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "role": "Cargo",
+      "registration": "Matrícula del subastador",
+      "phone": "Teléfono"
+    },
+    "house": {
+      "name": "Razón social",
+      "document": "Número fiscal",
+      "address": "Dirección",
+      "city": "Ciudad",
+      "site": "Sitio web"
+    },
+    "rules": {
+      "commission": "Comisión por defecto (%)",
+      "increment": "Incremento por defecto",
+      "paymentDays": "Plazo de pago (días)",
+      "withdrawalDays": "Plazo de retirada (días)",
+      "autoExtend": "Prorrogar el lote 3 minutos con cada puja en la recta final",
+      "requireDocs": "Exigir documento aprobado antes de habilitar al participante",
+      "hideReserve": "Nunca revelar el precio de reserva al participante"
+    },
+    "preferences": {
+      "darkMode": "Tema oscuro",
+      "darkModeHint": "Vale para el sitio público y para el área del subastador.",
+      "language": "Idioma",
+      "emailAlerts": "Avisarme por correo en cada puja de la recta final",
+      "cookieBanner": "Mostrar de nuevo el aviso de cookies"
+    },
+    "danger": {
+      "title": "Restaurar la demostración",
+      "text": "Devuelve subastas, lotes y pujas a los datos originales.",
+      "button": "Restaurar datos",
+      "done": "Datos restaurados."
+    },
+    "saved": "Configuración guardada."
+  },
+  "notFound": {
+    "title": "Lote no encontrado",
+    "text": "La página que buscabas salió de la subasta. Vuelve al catálogo para encontrar otro lote.",
+    "home": "Ir al inicio",
+    "auctions": "Ver las subastas"
+  },
+  "cookie": {
+    "title": "Este sitio usa cookies",
+    "desc": "Solo guardamos lo necesario para recordar tu tema, tu idioma y los lotes que sigues.",
+    "policy": "Política de privacidad",
+    "accept": "Aceptar",
+    "decline": "Rechazar"
+  },
+  "footer": {
+    "tagline": "Casa de subastas en línea: subastas con lotes, pujas contra el reloj, adjudicación y comisión calculada al instante.",
+    "rights": "Todos los derechos reservados.",
+    "notice": "Pliegos",
+    "help": "Ayuda",
+    "privacy": "Privacidad",
+    "terms": "Términos de uso"
+  }
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <title>Martelo — Leilões</title>
+  <link rel="stylesheet" href="assets/css/tailwind.css" />
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/auth.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/query.js"></script>
+  <script src="assets/js/au.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/pwa.js"></script>
+</head>
+<body data-shell="app">
+  <div id="page"></div>
+
+  <script>
+    // Participantes: habilitados por pregão, com documento, limite e bloqueio.
+    let search = '';
+    let auctionId = '';
+    let onlyBlocked = false;
+    let editingId = null;
+    let limitValue = '';
+
+    window.renderPage = function () {
+      const t = UI.t, icon = UI.icon, esc = UI.esc;
+      const st = AU.get();
+      UI.setTitle(t('bidders.title'));
+      registerModalHook();
+
+      const q = search.trim().toLowerCase();
+      const rows = st.bidders.filter(function (b) {
+        if (onlyBlocked && !b.blocked) return false;
+        if (auctionId && b.auctionIds.indexOf(Number(auctionId)) === -1) return false;
+        if (!q) return true;
+        return b.name.toLowerCase().indexOf(q) !== -1 || b.document.toLowerCase().indexOf(q) !== -1;
+      });
+
+      const filters = UI.filterBar({
+        searchId: 'bidder-search',
+        search: search,
+        searchPlaceholder: t('bidders.searchPlaceholder'),
+        controls:
+          UI.filterSelect({
+            id: 'f-auction', label: t('bidders.filterAuction'), value: auctionId,
+            options: [{ value: '', label: t('common.all') }].concat(st.auctions.map((a) => ({ value: String(a.id), label: a.title }))),
+          }) +
+          '<label class="flex items-center gap-2 text-sm text-muted"><span class="whitespace-nowrap">' + esc(t('bidders.onlyBlocked')) + '</span>' +
+          UI.switchToggle(onlyBlocked, 'data-toggle-blocked', 'sm') + '</label>',
+      });
+
+      const th = (label, right) => '<th class="px-5 py-3 ' + (right ? 'text-right ' : '') + 'font-medium">' + esc(label) + '</th>';
+
+      const table =
+        '<div class="surface-card overflow-hidden rounded-2xl border"><div class="overflow-x-auto">' +
+        '<table class="w-full min-w-[56rem] text-left text-sm"><thead>' +
+        '<tr class="border-b border-themed text-xs uppercase tracking-wider text-muted">' +
+        th(t('bidders.columns.bidder')) + th(t('bidders.columns.document')) + th(t('bidders.columns.joined')) +
+        th(t('bidders.columns.limit'), true) + th(t('bidders.columns.auctions')) + th(t('bidders.columns.status')) +
+        th(t('common.actions'), true) + '</tr></thead><tbody>' +
+        rows.map(function (bidder) {
+          return '<tr class="border-b border-themed last:border-0">' +
+            '<td class="px-5 py-3"><div class="flex items-center gap-3">' +
+            UI.avatar(bidder.avatar, bidder.name, 'sm') +
+            '<div class="min-w-0 max-w-[16rem]">' +
+            '<p class="truncate font-medium text-heading">' + esc(bidder.name) + '</p>' +
+            '<p class="truncate text-xs text-muted">' + esc(bidder.email) + '</p></div></div></td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-muted">' + esc(bidder.document) + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-muted">' + esc(UI.fmtDate(bidder.joinedAt)) + '</td>' +
+            '<td class="whitespace-nowrap px-5 py-3 text-right text-body">' +
+            esc(bidder.limit === null ? t('bidders.noLimit') : UI.fmtCurrency(bidder.limit)) + '</td>' +
+            '<td class="px-5 py-3"><span class="inline-flex items-center gap-1.5 text-xs text-muted">' +
+            icon('gavel', { size: 13 }) + '<span class="font-medium text-body">' + bidder.auctionIds.length + '</span></span></td>' +
+            '<td class="px-5 py-3">' +
+            (bidder.blocked ? UI.badge(t('bidders.blocked'), 'error', { dot: true }) : UI.badge(t('bidders.active'), 'success', { dot: true })) + '</td>' +
+            '<td class="px-5 py-3"><div class="flex items-center justify-end gap-1">' +
+            '<button type="button" data-enroll="' + bidder.id + '" title="' + esc(t('bidders.enrollTitle')) + '" aria-label="' + esc(t('bidders.enrollTitle')) +
+            '" class="rounded-lg border border-themed p-2 text-muted transition hover:text-brand-600">' + icon('user-check', { size: 15 }) + '</button>' +
+            '<button type="button" data-block="' + bidder.id + '" title="' + esc(bidder.blocked ? t('bidders.unblock') : t('bidders.block')) +
+            '" aria-label="' + esc(bidder.blocked ? t('bidders.unblock') : t('bidders.block')) +
+            '" class="rounded-lg border border-themed p-2 transition ' + (bidder.blocked ? 'text-error-500' : 'text-muted hover:text-error-500') + '">' +
+            icon('ban', { size: 15 }) + '</button></div></td></tr>';
+        }).join('') +
+        '</tbody></table></div></div>';
+
+      const empty =
+        '<div class="surface-card rounded-2xl border">' +
+        UI.emptyState({
+          icon: 'users',
+          title: t('bidders.empty'),
+          description: t('bidders.emptyDesc'),
+          action: '<button type="button" data-clear class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">' + esc(t('common.clearFilters')) + '</button>',
+        }) + '</div>';
+
+      document.getElementById('page').innerHTML =
+        '<div>' +
+        UI.pageHeader({ title: t('bidders.title'), subtitle: t('bidders.subtitle') }) +
+        filters + (rows.length ? table : empty) +
+        (editingId != null ? enrollModal() : '') + '</div>';
+    };
+
+    function enrollModal() {
+      const t = UI.t, esc = UI.esc;
+      const st = AU.get();
+      const current = Query.bidderById(st.bidders, editingId);
+      if (!current) return '';
+
+      const body =
+        '<div class="space-y-5">' +
+        '<div><label class="mb-1.5 block text-sm font-medium text-heading" for="b-limit">' + esc(t('bidders.limitLabel')) + '</label>' +
+        '<input id="b-limit" type="number" min="0" step="1000" value="' + esc(limitValue) + '" placeholder="' + esc(t('bidders.noLimit')) +
+        '" class="h-11 w-full rounded-lg border border-themed bg-transparent px-3 text-sm text-body outline-none focus:border-brand-300 focus-ring"/></div>' +
+        '<div><p class="mb-2 text-sm font-medium text-heading">' + esc(t('bidders.enrollTitle')) + '</p>' +
+        '<ul class="divide-y divide-themed">' +
+        st.auctions.map(function (auction) {
+          const enabled = current.auctionIds.indexOf(auction.id) !== -1;
+          return '<li class="flex items-center justify-between gap-3 py-3"><div class="min-w-0">' +
+            '<p class="truncate text-sm font-medium text-heading">' + esc(auction.title) + '</p>' +
+            '<p class="truncate text-xs text-muted">' + esc(t('status.auction.' + auction.status)) + ' · ' + esc(UI.fmtDate(auction.closesAt)) + '</p></div>' +
+            UI.switchToggle(enabled, 'data-enrollment="' + auction.id + '"', 'sm') + '</li>';
+        }).join('') +
+        '</ul></div></div>';
+
+      const footer =
+        '<button type="button" data-modal-close="bidder-modal" class="rounded-lg border border-themed px-4 py-2 text-sm font-medium text-body transition hover:bg-gray-50 dark:hover:bg-gray-800">' +
+        esc(t('common.close')) + '</button>' +
+        '<button type="button" data-save-limit class="rounded-lg bg-brand-500 px-4 py-2 text-sm font-medium text-white transition hover:bg-brand-600">' +
+        esc(t('common.save')) + '</button>';
+
+      return UI.modal('bidder-modal', {
+        title: current.name,
+        subtitle: t('bidders.enrollHint'),
+        size: 'lg',
+        body: body,
+        footer: footer,
+      });
+    }
+
+    // O layout.js só existe depois deste script, então o registro do "fechou o
+    // modal" é feito no primeiro render, não no topo do arquivo.
+    let modalHookRegistered = false;
+    function registerModalHook() {
+      if (modalHookRegistered) return;
+      modalHookRegistered = true;
+      UI.onModalClose('bidder-modal', function () {
+        editingId = null;
+      });
+    }
+
+    document.addEventListener('click', function (e) {
+      const t = UI.t;
+      const st = AU.get();
+
+      const enroll = e.target.closest('[data-enroll]');
+      if (enroll) {
+        const bidder = Query.bidderById(st.bidders, Number(enroll.getAttribute('data-enroll')));
+        if (!bidder) return;
+        editingId = bidder.id;
+        limitValue = bidder.limit === null ? '' : String(bidder.limit);
+        UI.rerender();
+        return;
+      }
+
+      const block = e.target.closest('[data-block]');
+      if (block) {
+        const bidder = Query.bidderById(st.bidders, Number(block.getAttribute('data-block')));
+        if (!bidder) return;
+        AU.toggleBlocked(bidder.id);
+        if (bidder.blocked) UI.notifySuccess(t('bidders.unblockedToast'));
+        else UI.notify(t('bidders.blockedToast'), 'warning');
+        return;
+      }
+
+      const toggle = e.target.closest('[data-enrollment]');
+      if (toggle && editingId != null) {
+        AU.toggleEnrollment(editingId, Number(toggle.getAttribute('data-enrollment')));
+        UI.notifySuccess(t('bidders.enrollUpdated'));
+        return;
+      }
+
+      if (e.target.closest('[data-toggle-blocked]')) { onlyBlocked = !onlyBlocked; UI.rerender(); return; }
+
+      if (e.target.closest('[data-save-limit]') && editingId != null) {
+        const raw = limitValue.trim();
+        AU.saveBidder({ id: editingId, limit: raw === '' ? null : Number(raw) });
+        UI.notifySuccess(t('bidders.limitSaved'));
+        editingId = null;
+        return;
+      }
+
+      if (e.target.closest('[data-clear]')) {
+        search = ''; auctionId = ''; onlyBlocked = false;
+        UI.rerender();
+      }
+    });
+
+    document.addEventListener('input', function (e) {
+      if (e.target.id === 'bidder-search') { search = e.target.value; UI.rerender(); return; }
+      if (e.target.id === 'b-limit') limitValue = e.target.value;
+    });
+
+    document.addEventListener('change', function (e) {
+      if (e.target.id === 'f-auction') { auctionId = e.target.value; UI.rerender(); }
+    });
+  </script>
+  <script src="assets/js/layout.js"></script>
+</body>
+</html>
