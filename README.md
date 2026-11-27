@@ -6,8 +6,6 @@
 
 An auction house with both of its sides, built with plain HTML, vanilla JavaScript and Tailwind CSS v4: the floor where bidders compete and the desk where the auctioneer runs the sale. Bidders get sales with a countdown, a lot page with gallery, condition report and a bid box that enforces the minimum increment, automatic bidding with a ceiling, a live bid history, and a "my bids" view that separates winning, outbid and won. The auctioneer gets CRUD for sales and lots, a reserve price that never leaks, bid cancellation, awards with the commission worked out, and vetted bidders. The current price is always the highest valid bid rather than a stored field, so cancelling a bid recalculates everything on the spot. Five sales, twenty-eight lots and a hundred and forty bids ship as seed data, persisted to `localStorage`, so nothing needs a backend.
 
-Live preview: https://template.dev.br/preview/auction-html/
-
 ## Pages included
 
 15 screens, covering the public site and the authenticated area:
@@ -93,11 +91,7 @@ The same system exists in five stacks, all sharing the screens and the visual id
 - Angular 19: https://github.com/danilo62x/auction-angular
 - Laravel 11 + Blade: https://github.com/danilo62x/auction-laravel
 
-The full catalog of free and paid templates is at https://template.dev.br
-
-## Support this project
-
-This template is free and MIT licensed. If it saves you time, you can support the work with a donation at https://template.dev.br/doar?template=auction-html
+More free templates (admin dashboards, vertical systems and Flutter apps): https://github.com/danilo62x?tab=repositories
 
 ## License
 

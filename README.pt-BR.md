@@ -6,8 +6,6 @@
 
 Uma casa de leilões com os dois lados, feita em HTML puro, JavaScript vanilla e Tailwind CSS v4: o pregão onde se dá lance e a mesa onde o leiloeiro conduz. Quem compra encontra pregões com contagem regressiva, página do lote com galeria, laudo e caixa de lance que cobra o incremento mínimo, lance automático com teto, histórico ao vivo e a área "meus lances" separando ganhando, coberto e arrematado. O leiloeiro tem CRUD de pregões e lotes, preço de reserva que nunca vaza, cancelamento de lance, arremates com a comissão calculada e participantes habilitados. O preço atual é sempre o maior lance válido, não um campo gravado — então cancelar um lance recalcula tudo na hora. Cinco pregões, vinte e oito lotes e cento e quarenta lances vêm como dados de exemplo, persistidos em `localStorage`, sem backend nenhum.
 
-Prévia ao vivo: https://template.dev.br/preview/auction-html/
-
 ## Telas incluídas
 
 15 telas, cobrindo o site público e a área autenticada:
@@ -93,11 +91,7 @@ O mesmo sistema existe em cinco tecnologias, com as mesmas telas e a mesma ident
 - Angular 19: https://github.com/danilo62x/auction-angular
 - Laravel 11 + Blade: https://github.com/danilo62x/auction-laravel
 
-O catálogo completo, de templates grátis e pagos, está em https://template.dev.br
-
-## Apoie este projeto
-
-Este template é gratuito e licenciado sob MIT. Se ele te poupou tempo, você pode apoiar o trabalho com uma doação em https://template.dev.br/doar?template=auction-html
+Mais templates gratuitos (painéis admin, sistemas por segmento e apps Flutter): https://github.com/danilo62x?tab=repositories
 
 ## Licença
 
